@@ -1,50 +1,59 @@
-# Welcome to your Expo app 👋
+# IsuruEats
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+IsuruEats is a mobile food ordering and restaurant management project with customer ordering, dine-in flows, takeaway, delivery tracking, and backend/admin services.
 
-## Get started
+## Mobile App Preview
 
-1. Install dependencies
+The following screens are stored in `assets/mobile app images/` and are shown here so they appear directly on the GitHub project page.
 
-   ```bash
-   npm install
-   ```
+<p align="center">
+  <img src="assets/mobile%20app%20images/1.png" width="220" alt="IsuruEats mobile app screen 1" />
+  <img src="assets/mobile%20app%20images/2.png" width="220" alt="IsuruEats mobile app screen 2" />
+  <img src="assets/mobile%20app%20images/3.png" width="220" alt="IsuruEats mobile app screen 3" />
+</p>
 
-2. Start the app
+<p align="center">
+  <img src="assets/mobile%20app%20images/4.png" width="220" alt="IsuruEats mobile app screen 4" />
+  <img src="assets/mobile%20app%20images/5.png" width="220" alt="IsuruEats mobile app screen 5" />
+  <img src="assets/mobile%20app%20images/6.png" width="220" alt="IsuruEats mobile app screen 6" />
+</p>
 
-   ```bash
-   npx expo start
-   ```
+<p align="center">
+  <img src="assets/mobile%20app%20images/7.png" width="220" alt="IsuruEats mobile app screen 7" />
+  <img src="assets/mobile%20app%20images/8.png" width="220" alt="IsuruEats mobile app screen 8" />
+  <img src="assets/mobile%20app%20images/9.png" width="220" alt="IsuruEats mobile app screen 9" />
+</p>
 
-In the output, you'll find options to open the app in a
+<p align="center">
+  <img src="assets/mobile%20app%20images/10.png" width="220" alt="IsuruEats mobile app screen 10" />
+  <img src="assets/mobile%20app%20images/11.png" width="220" alt="IsuruEats mobile app screen 11" />
+  <img src="assets/mobile%20app%20images/12.png" width="220" alt="IsuruEats mobile app screen 12" />
+</p>
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+<p align="center">
+  <img src="assets/mobile%20app%20images/13.png" width="220" alt="IsuruEats mobile app screen 13" />
+  <img src="assets/mobile%20app%20images/14.png" width="220" alt="IsuruEats mobile app screen 14" />
+</p>
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project Structure
 
-## Get a fresh project
+- `mobile-app/` - React Native Expo mobile app
+- `backend/` - TypeScript backend services and API routes
+- `server/` - Node server and restaurant/admin public pages
+- `assets/` - App images and project assets
 
-When you're ready, run:
+## Run Mobile App
 
 ```bash
-npm run reset-project
+cd mobile-app
+npm install
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Run Backend
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+cd backend
+npm install
+npm run dev
+```

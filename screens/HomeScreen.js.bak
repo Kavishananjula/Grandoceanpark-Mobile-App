@@ -1,0 +1,743 @@
+import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
+import { Image as ExpoImage } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Dimensions,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import { useFocusEffect } from "@react-navigation/native";
+import { router } from "expo-router";
+import { useCart } from "../components/CartContext";
+
+const { width: SCREEN_W } = Dimensions.get("window");
+const CARD_W = SCREEN_W - 32;
+
+const API_HOST = (() => {
+  const env = process.env?.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (env) return env;
+  const host =
+    Constants?.expoGoConfig?.debuggerHost?.split?.(":")?.[0] ||
+    Constants?.expoConfig?.hostUri?.split?.(":")?.[0];
+  if (host) return `http://${host}:4000`;
+  return "http://localhost:4000";
+})();
+
+const ORDER_TYPE_INFO = {
+  delivery: { label: "Delivery", icon: "motorbike", color: "#F59E0B", bg: "#FEF3C7" },
+  dinein: { label: "Dine In", icon: "silverware-fork-knife", color: "#10B981", bg: "#D1FAE5" },
+  takeaway: { label: "Takeaway", icon: "shopping-outline", color: "#EF4444", bg: "#FEE2E2" },
+};
+
+export default function HomeScreen({ focus }) {
+  const [spIndex, setSpIndex] = useState(0);
+  const spRef = useRef(null);
+  const scrollRef = useRef(null);
+  const [popularVisibleCount, setPopularVisibleCount] = useState(6);
+  const { addItem, itemCount, customerName, customerPhone, pendingOrderMeta } = useCart();
+  const [homeBanner, setHomeBanner] = useState(null);
+
+  const [categories, setCategories] = useState([
+    { id: "friedrice", label: "Fried Rice" },
+    { id: "kottu", label: "Kottu" },
+    { id: "short", label: "Short Eats" },
+    { id: "buns", label: "Buns" },
+    { id: "noodles", label: "Noodles" },
+    { id: "drinks", label: "Drinks" },
+  ]);
+
+  const [specials, setSpecials] = useState([
+    { id: "sp1", title: "30% Off Kottu", subtitle: "Available until 10 p.m.", image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=800" },
+    { id: "sp2", title: "Fried Rice Combo", subtitle: "Free Drink with every order", image: "https://images.unsplash.com/photo-1512058564366-c9e3c4a06c3c?q=80&w=800" },
+    { id: "sp3", title: "Short Eats Deal", subtitle: "Buy 2 Get 1 Free", image: "https://images.unsplash.com/photo-1604909053196-22bb8c34e9a2?q=80&w=800" },
+  ]);
+
+  const [more, setMore] = useState([
+    { id: "m1", title: "Chicken Devilled", image: "https://images.unsplash.com/photo-1512058564366-c9e3c4a06c3c?q=80&w=600" },
+    { id: "m2", title: "Pork Devilled", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=600" },
+  ]);
+
+  // Auto-scroll specials
+  useEffect(() => {
+    if (!specials.length) return;
+    const t = setInterval(() => {
+      setSpIndex((prev) => {
+        const next = (prev + 1) % specials.length;
+        try { spRef.current?.scrollToIndex?.({ index: next, animated: true }); } catch { }
+        return next;
+      });
+    }, 4000);
+    return () => clearInterval(t);
+  }, [specials.length]);
+
+  const load = useCallback(async () => {
+    try {
+      const ts = Date.now();
+      const res = await fetch(`${API_HOST}/api/home?t=${ts}`, { cache: "no-store" });
+      const data = await res.json();
+
+      if (data?.homeBanner && typeof data.homeBanner === "object") {
+        const hb = data.homeBanner || {};
+        let raw = (hb.image || "");
+        if (raw && !/^https?:\/\//i.test(raw)) {
+          raw = `${API_HOST}${raw.startsWith("/") ? "" : "/"}${raw}`;
+        }
+        const ver = hb.updatedAt ? Number(hb.updatedAt) : ts;
+        const bust = raw ? `${raw}${raw.includes("?") ? "&" : "?"}t=${ver}` : "";
+        setHomeBanner({ ...hb, image: bust || raw });
+      } else { setHomeBanner(null); }
+
+      if (Array.isArray(data.specials)) {
+        setSpecials(data.specials.map((s) => {
+          const raw = (s.image || "").startsWith("http") ? s.image : `${API_HOST}${s.image || ""}`;
+          const bust = raw ? `${raw}${raw.includes("?") ? "&" : "?"}t=${ts}` : "";
+          return {
+            id: String(s.id),
+            title: s.title || s.name || "",
+            subtitle: s.subtitle || s.description || s.desc || "",
+            price: s.price || null,
+            image: bust || raw
+          };
+        }));
+      }
+      if (Array.isArray(data.categories)) {
+        setCategories(data.categories.map((c) => {
+          const raw = (c.image || "").startsWith("http") ? c.image : c.image ? `${API_HOST}${c.image}` : "";
+          const bust = raw ? `${raw}${raw.includes("?") ? "&" : "?"}t=${ts}` : "";
+          return { id: c.slug || String(c.id), label: c.label, image: bust || raw };
+        }));
+      }
+      if (Array.isArray(data.more)) {
+        setMore(data.more.map((m) => {
+          const raw = (m.image || "").startsWith("http") ? m.image : `${API_HOST}${m.image || ""}`;
+          const bust = raw ? `${raw}${raw.includes("?") ? "&" : "?"}t=${ts}` : "";
+          return { id: String(m.id), title: m.title, image: bust || raw, price: typeof m.price === "number" ? m.price : undefined };
+        }));
+      }
+    } catch { }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const popular = [
+    { id: 1, name: "Chicken Fried Rice", price: 1200, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=600", desc: "Aromatic Sri Lankan style" },
+    { id: 2, name: "Cheese Kottu", price: 1400, image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=600", desc: "Famous street food with cheese" },
+    { id: 3, name: "Egg Hoppers", price: 340, image: "https://images.unsplash.com/photo-1617099392822-4e665fb692e2?q=80&w=600", desc: "Coconut milk bowl" },
+    { id: 4, name: "Ulundu Wade", price: 180, image: "https://images.unsplash.com/photo-1589308078052-918dc4d08b24?q=80&w=600", desc: "Crispy lentil fritter" },
+    { id: 5, name: "Fish Roll", price: 250, image: "https://images.unsplash.com/photo-1625944526092-4d1a3f6ad720?q=80&w=600", desc: "Deep fried with potato" },
+    { id: 6, name: "Chicken Devilled", price: 820, image: "https://images.unsplash.com/photo-1512058564366-c9e3c4a06c3c?q=80&w=600", desc: "Spicy & sweet & sour" },
+    { id: 7, name: "Prawn Fried Rice", price: 550, image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=600", desc: "Succulent prawns tossed" },
+    { id: 8, name: "Coca-Cola", price: 250, image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600", desc: "Chilled refreshment" },
+  ];
+
+  const visiblePopular = popular.slice(0, popularVisibleCount);
+
+  const hello = useMemo(() => {
+    const h = new Date().getHours();
+    if (h < 12) return "Good Morning";
+    if (h < 17) return "Good Afternoon";
+    return "Good Evening";
+  }, []);
+
+  const displayName = useMemo(() => {
+    const name = String(customerName || "").trim();
+    if (name) return name.split(" ")[0];
+    const phone = String(customerPhone || "").trim();
+    if (phone) return phone;
+    return "Guest";
+  }, [customerName, customerPhone]);
+
+  const orderType = pendingOrderMeta?.orderType ?? "delivery";
+  const otInfo = ORDER_TYPE_INFO[orderType] ?? ORDER_TYPE_INFO.delivery;
+
+  return (
+    <View style={styles.root}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.logoContainer}>
+          <ExpoImage source={require("../assets/images/logo.webp")} style={styles.logo} contentFit="contain" />
+        </View>
+        <View style={styles.headerText}>
+          <Text style={styles.welcomeText}>{hello}, {displayName}!</Text>
+          <Text style={styles.restaurantName}>Grand Ocean Park</Text>
+        </View>
+      </View>
+
+      {/* Order Type Banner */}
+      <View style={[styles.orderTypeBanner, { backgroundColor: otInfo.bg + "40", borderColor: otInfo.bg }]}>
+        <View style={[styles.orderIcon, { backgroundColor: otInfo.bg }]}>
+          <MaterialCommunityIcons name={otInfo.icon} size={20} color={otInfo.color} />
+        </View>
+        <View style={styles.orderTypeText}>
+          <Text style={[styles.orderTypeLabel, { color: otInfo.color }]}>{otInfo.label} Order</Text>
+        </View>
+        <Pressable onPress={() => router.replace("/")} style={styles.changeBtn}>
+          <Text style={[styles.changeBtnText, { color: otInfo.color }]}>Change</Text>
+        </Pressable>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor="#F59E0B" colors={["#F59E0B"]} />}
+      >
+        {/* Hero Banner */}
+        {homeBanner?.image && (
+          <View style={styles.heroContainer}>
+            <ExpoImage
+              source={{ uri: /^https?:\/\//i.test(String(homeBanner.image)) ? String(homeBanner.image) : `${API_HOST}${String(homeBanner.image).startsWith("/") ? "" : "/"}${String(homeBanner.image)}` }
+              style={styles.heroImage}
+              contentFit="cover"
+              cachePolicy="disk"
+            />
+          </View>
+        )}
+
+        {/* Stats Row */}
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>4.8 ★</Text>
+            <Text style={styles.statLabel}>Rating</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>30–45 min</Text>
+            <Text style={styles.statLabel}>Delivery</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>Free</Text>
+            <Text style={styles.statLabel}>Under 6km</Text>
+          </View>
+        </View>
+
+        {/* Specials Carousel */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Today's Specials</Text>
+        </View>
+        <View style={styles.carouselContainer}>
+          <FlatList
+            ref={spRef}
+            data={specials}
+            keyExtractor={(item) => item.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={CARD_W + 16}
+            decelerationRate="fast"
+            onMomentumScrollEnd={(e) => {
+              const idx = Math.round(e.nativeEvent.contentOffset.x / (CARD_W + 16));
+              setSpIndex(Math.max(0, Math.min(idx, specials.length - 1)));
+            }}
+            getItemLayout={(_, index) => ({ length: CARD_W + 16, offset: (CARD_W + 16) * index, index })}
+            onScrollToIndexFailed={() => { }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
+            renderItem={({ item }) => (
+              <View style={[styles.specialCard, { width: CARD_W }]}>
+                <ExpoImage source={{ uri: item.image }} style={styles.specialImage} contentFit="cover" cachePolicy="disk" />
+                <LinearGradient colors={["transparent", "rgba(0,0,0,0.7)"]} style={styles.specialGradient} />
+                <View style={styles.specialContent}>
+                  <Text style={styles.specialTitle} numberOfLines={1}>{item.title}</Text>
+                  {item.subtitle ? <Text style={styles.specialSubtitle} numberOfLines={1}>{item.subtitle}</Text> : null}
+                  {item.price && (
+                    <Text style={styles.specialPrice}>Rs {Number(item.price).toFixed(0)}</Text>
+                  )}
+                </View>
+              </View>
+            )}
+          />
+        </View>
+
+        {/* Dots */}
+        <View style={styles.dotsRow}>
+          {specials.map((s, idx) => (
+            <Pressable
+              key={s.id}
+              onPress={() => {
+                setSpIndex(idx);
+                try { spRef.current?.scrollToIndex?.({ index: idx, animated: true }); } catch { }
+              }}
+              style={[styles.dot, idx === spIndex && styles.dotActive]}
+            />
+          ))}
+        </View>
+
+        {/* Categories */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Our Menu</Text>
+        </View>
+        <View style={styles.categoriesGrid}>
+          {categories.map((c) => {
+            const icons = { friedrice: "rice", kottu: "fork-knife", short: "food", buns: "hamburger", noodles: "noodles", drinks: "cup" };
+            return (
+              <Pressable key={c.id} style={styles.categoryCard} onPress={() => router.push(`/category/${c.id}`)}>
+                <View style={styles.categoryIcon}>
+                  {c.image ? (
+                    <ExpoImage source={{ uri: c.image }} style={styles.categoryImage} contentFit="cover" />
+                  ) : (
+                    <MaterialCommunityIcons name={icons[c.id] || "food"} size={26} color="#F59E0B" />
+                  )}
+                </View>
+                <Text style={styles.categoryName} numberOfLines={1}>{c.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Popular Items */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Popular Items</Text>
+        </View>
+        <View style={styles.popularGrid}>
+          {visiblePopular.map((item) => (
+            <Pressable
+              key={String(item.id)}
+              style={styles.popularCard}
+              onPress={() => router.push(`/category/friedrice`)}
+            >
+              <ExpoImage source={{ uri: item.image }} style={styles.popularImage} contentFit="cover" />
+              <View style={styles.popularBadge}>
+                <Text style={styles.popularBadgeText}>Popular</Text>
+              </View>
+              <View style={styles.popularInfo}>
+                <Text style={styles.popularName} numberOfLines={1}>{item.name}</Text>
+                <Text style={styles.popularDesc} numberOfLines={1}>{item.desc}</Text>
+                <View style={styles.popularBottom}>
+                  <Text style={styles.popularPrice}>Rs {Number(item.price).toFixed(0)}</Text>
+                  <Pressable
+                    style={styles.addButton}
+                    onPress={() => addItem({ id: `home-${item.id}`, name: item.name, price: Number(item.price), image: item.image, desc: item.desc })}
+                  >
+                    <Ionicons name="add" size={18} color="#fff" />
+                  </Pressable>
+                </View>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+
+      {/* Cart Bar */}
+      {itemCount > 0 && (
+        <View style={styles.cartBar}>
+          <View style={styles.cartInfo}>
+            <Text style={styles.cartCount}>{itemCount} items</Text>
+            <Text style={styles.cartTotal}>LKR {useCart().subtotal}.00</Text>
+          </View>
+          <Pressable style={styles.checkoutBtn} onPress={() => router.push("/cart/checkout")}>
+            <Text style={styles.checkoutBtnText}>Checkout</Text>
+            <Ionicons name="arrow-forward" size={16} color="#fff" />
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const POPULAR_CARD_W = (SCREEN_W - 32 - 12) / 2;
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 16,
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0E6D8",
+  },
+  logoContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: "#FFF3E6",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: "#F0D0A0",
+  },
+  logo: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+  },
+  headerText: {
+    flex: 1,
+  },
+  welcomeText: {
+    fontSize: 13,
+    color: "#F59E0B",
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  restaurantName: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#1b2b3a",
+    letterSpacing: 0.3,
+  },
+
+  orderTypeBanner: {
+    marginHorizontal: 20,
+    marginTop: 12,
+    padding: 14,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1,
+  },
+  orderIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  orderTypeText: {
+    flex: 1,
+  },
+  orderTypeLabel: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  changeBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+  },
+  changeBtnText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  scrollView: {
+    flex: 1,
+    backgroundColor: "#F9FAFB",
+  },
+  scrollContent: {
+    paddingBottom: 100,
+  },
+
+  heroContainer: {
+    marginHorizontal: 20,
+    marginTop: 16,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  heroImage: {
+    width: "100%",
+    height: 160,
+  },
+
+  statsRow: {
+    flexDirection: "row",
+    marginHorizontal: 20,
+    marginTop: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 16,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+    gap: 4,
+  },
+  statValue: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#1b2b3a",
+  },
+  statLabel: {
+    fontSize: 11,
+    color: "#9A8878",
+    fontWeight: "600",
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: "#F0E6D8",
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 24,
+    marginHorizontal: 20,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#1b2b3a",
+  },
+
+  carouselContainer: {
+    marginLeft: 4,
+  },
+  specialCard: {
+    height: 200,
+    borderRadius: 20,
+    overflow: "hidden",
+    marginRight: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
+  },
+  specialImage: {
+    width: "100%",
+    height: "100%",
+  },
+  specialGradient: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "transparent",
+  },
+  specialContent: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 18,
+    gap: 4,
+  },
+  specialTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    textShadowColor: "rgba(0,0,0,0.5)",
+    textShadowRadius: 6,
+  },
+  specialSubtitle: {
+    fontSize: 13,
+    color: "rgba(255,255,255,0.9)",
+    fontWeight: "500",
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowRadius: 4,
+  },
+  specialPrice: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    marginTop: 6,
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowRadius: 4,
+  },
+  dotsRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#D1D5DB",
+  },
+  dotActive: {
+    width: 24,
+    backgroundColor: "#F59E0B",
+    borderRadius: 3,
+  },
+
+  categoriesGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  categoryCard: {
+    width: (SCREEN_W - 64) / 3,
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  categoryIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: "#FFF3E6",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#F0D0A0",
+  },
+  categoryImage: {
+    width: "100%",
+    height: "100%",
+  },
+  categoryName: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#1b2b3a",
+    textAlign: "center",
+  },
+
+  popularGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  popularCard: {
+    width: POPULAR_CARD_W,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  popularImage: {
+    width: "100%",
+    height: 110,
+  },
+  popularBadge: {
+    position: "absolute",
+    top: 10,
+    left: 10,
+    backgroundColor: "rgba(27,43,58,0.85)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  popularBadgeText: {
+    color: "#F59E0B",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+  popularInfo: {
+    padding: 12,
+    gap: 4,
+  },
+  popularName: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#1b2b3a",
+  },
+  popularDesc: {
+    fontSize: 11,
+    color: "#9A8878",
+  },
+  popularBottom: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 8,
+  },
+  popularPrice: {
+    fontSize: 15,
+    fontWeight: "900",
+    color: "#F59E0B",
+  },
+  addButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F59E0B",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#F59E0B",
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+
+  cartBar: {
+    position: "absolute",
+    left: 20,
+    right: 20,
+    bottom: 24,
+    backgroundColor: "#1b2b3a",
+    borderRadius: 20,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  cartInfo: {
+    flex: 1,
+  },
+  cartCount: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  cartTotal: {
+    color: "rgba(255,255,255,0.7)",
+    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 2,
+  },
+  checkoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#F59E0B",
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 16,
+    shadowColor: "#F59E0B",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  checkoutBtnText: {
+    color: "#FFFFFF",
+    fontWeight: "900",
+    fontSize: 15,
+  },
+});

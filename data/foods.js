@@ -1,0 +1,58 @@
+export default [
+  {
+    id: 1,
+    name: "Chicken Kottu",
+    desc: "Spicy, chopped roti",
+    price: 6.5,
+    image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d",
+  },
+  {
+    id: 2,
+    name: "Chicken Fried Rice",
+    desc: "Egg, veg, chicken",
+    price: 7.2,
+    image: "https://images.unsplash.com/photo-1550547660-d9450f859349",
+  },
+  {
+    id: 3,
+    name: "Fish Roll",
+    desc: "Potato, fish, deep fried",
+    price: 2.5,
+    image: "https://images.unsplash.com/photo-1625944526092-4d1a3f6ad720",
+  },
+  {
+    id: 4,
+    name: "Ulundu Wade",
+    desc: "Crispy lentil fritter",
+    price: 1.8,
+    image: "https://images.unsplash.com/photo-1589308078052-918dc4d08b24",
+  },
+  {
+    id: 5,
+    name: "Egg Hoppers",
+    desc: "Coconut milk bowl",
+    price: 3.4,
+    image: "https://images.unsplash.com/photo-1617099392822-4e665fb692e2",
+  },
+  {
+    id: 6,
+    name: "Noodles",
+    desc: "Steamed rice noodles",
+    price: 3.8,
+    image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601",
+  },
+  {
+    id: 7,
+    name: "Chicken Devilled",
+    desc: "Spicy, sweet & sour",
+    price: 8.2,
+    image: "https://images.unsplash.com/photo-1512058564366-c9e3c4a06c3c",
+  },
+  {
+    id: 8,
+    name: "Pork Devilled",
+    desc: "Sri Lankan style stir fry",
+    price: 9.5,
+    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd",
+  },
+];

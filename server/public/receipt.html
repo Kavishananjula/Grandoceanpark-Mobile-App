@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt — IsuruEats</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  /* ── SCREEN STYLES ─────────────────────────────────────────── */
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #e2e8f0;
+    padding: 30px 10px;
+    min-height: 100vh;
+  }
+
+  .actions {
+    max-width: 360px;
+    margin: 0 auto 20px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .action-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .btn-print { background: #4f46e5; color: #fff; }
+  .btn-print:hover { background: #4338ca; }
+  .btn-close  { background: #475569; color: #fff; }
+  .btn-close:hover { background: #334155; }
+
+  /* ── RECEIPT WRAPPER ──────────────────────────────────────── */
+  .receipt-wrap {
+    position: relative;
+    width: 320px;
+    margin: 0 auto;
+  }
+
+  /* Jagged top */
+  .receipt-wrap::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 12px;
+    background:
+      linear-gradient(225deg, #e2e8f0 33.3%, transparent 33.3%) 0 0 / 18px 12px,
+      linear-gradient(315deg, #e2e8f0 33.3%, transparent 33.3%) 0 0 / 18px 12px;
+    background-color: white;
+  }
+  /* Jagged bottom */
+  .receipt-wrap::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 12px;
+    background:
+      linear-gradient(135deg, #e2e8f0 33.3%, transparent 33.3%) 0 0 / 18px 12px,
+      linear-gradient(45deg,  #e2e8f0 33.3%, transparent 33.3%) 0 0 / 18px 12px;
+    background-color: white;
+  }
+
+  /* ── RECEIPT BODY ─────────────────────────────────────────── */
+  .receipt {
+    width: 320px;
+    background: white;
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    color: #000;
+    padding: 14px 20px 18px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.15);
+  }
+
+  .r-center   { text-align: center; }
+  .r-right    { text-align: right; }
+  .r-bold     { font-weight: bold; }
+  .r-xs       { font-size: 10px; line-height: 1.5; }
+  .r-sm       { font-size: 11px; line-height: 1.5; }
+  .r-md       { font-size: 12px; line-height: 1.5; }
+  .r-lg       { font-size: 14px; line-height: 1.4; }
+  .r-xl       { font-size: 18px; line-height: 1.3; font-weight: 900; }
+  .r-row      { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2px; }
+  .r-dash     { border: none; border-top: 1px dashed #555; margin: 8px 0; }
+  .r-solid    { border: none; border-top: 1.5px solid #000; margin: 6px 0; }
+  .r-double   { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; height: 3px; margin: 6px 0; }
+
+  /* Receipt type bar */
+  .receipt-type {
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    padding: 5px 0;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    margin: 8px 0;
+  }
+
+  /* Item rows */
+  .item-block { margin-bottom: 6px; }
+  .item-name  { flex: 1; font-weight: bold; padding-right: 4px; }
+  .item-qty   { width: 28px; text-align: center; }
+  .item-amt   { width: 76px; text-align: right; font-weight: bold; }
+  .item-note  { font-size: 10px; color: #444; font-style: italic; padding-left: 8px; }
+  .item-unit  { font-size: 10px; color: #555; }
+
+  /* Total row */
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 5px 0;
+  }
+
+  /* QR placeholder */
+  .qr-box {
+    width: 72px; height: 72px;
+    border: 2px solid #000;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #444;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* ── PRINT STYLES (80mm thermal) ──────────────────────────── */
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: white; padding: 0; margin: 0; }
+    .actions { display: none !important; }
+
+    /* 80mm = ~302px width */
+    .receipt-wrap { width: 80mm; margin: 0; box-shadow: none; }
+    .receipt-wrap::before,
+    .receipt-wrap::after { display: none; }
+    .receipt {
+      width: 80mm;
+      padding: 3mm 4mm;
+      box-shadow: none;
+      font-size: 10pt;
+    }
+    .r-xl  { font-size: 14pt; }
+    .r-lg  { font-size: 11pt; }
+    .r-md  { font-size: 10pt; }
+    .r-sm  { font-size: 9pt; }
+    .r-xs  { font-size: 8pt; }
+    .item-amt { width: 22mm; }
+
+    @page {
+      size: 80mm auto;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN ACTIONS -->
+<div class="actions" id="actions">
+  <button class="action-btn btn-print" onclick="window.print()">
+    <i class="bi bi-printer-fill"></i> Print Receipt
+  </button>
+  <button class="action-btn btn-close" onclick="window.close()">
+    <i class="bi bi-x-lg"></i> Close
+  </button>
+</div>
+
+<!-- RECEIPT -->
+<div class="receipt-wrap" id="receiptWrap">
+  <div class="receipt" id="receipt">
+
+    <!-- HEADER -->
+    <div class="r-center" id="header-block">
+      <div class="r-xl" id="rest-name">GRAND OCEANPARK</div>
+      <div class="r-md r-bold">RESTAURANT</div>
+      <div class="r-xs" style="margin-top:5px;" id="rest-contact"></div>
+    </div>
+
+    <!-- RECEIPT TYPE BANNER -->
+    <div class="receipt-type" id="receipt-type-banner">RECEIPT</div>
+
+    <!-- ORDER INFO -->
+    <div class="r-sm" id="order-info-block" style="margin-top:6px;"></div>
+
+    <hr class="r-dash">
+
+    <!-- ITEMS HEADER -->
+    <div class="r-row r-bold r-sm" style="margin-bottom:3px;">
+      <span class="item-name">ITEM</span>
+      <span class="item-qty">QTY</span>
+      <span class="item-amt">AMOUNT</span>
+    </div>
+    <hr class="r-dash" style="margin:3px 0 6px;">
+
+    <!-- ITEMS LIST -->
+    <div id="items-block" class="r-sm"></div>
+
+    <hr class="r-dash">
+
+    <!-- SUMMARY -->
+    <div class="r-sm" id="summary-block"></div>
+
+    <div class="r-double"></div>
+
+    <!-- TOTAL -->
+    <div class="total-row" id="total-row">
+      <span>TOTAL</span>
+      <span id="total-amt">LKR 0</span>
+    </div>
+
+    <div class="r-double"></div>
+
+    <!-- PAYMENT -->
+    <div class="r-sm r-bold" style="margin-top:8px;" id="payment-block"></div>
+
+    <hr class="r-dash">
+
+    <!-- TABLE INFO (for dine-in only) -->
+    <div id="table-block" class="r-sm" style="display:none;"></div>
+
+    <!-- FOOTER -->
+    <div class="r-center r-sm" style="margin-top:10px;" id="footer-block">
+      <div class="r-bold">Thank you for your visit!</div>
+      <div class="r-xs" style="margin-top:4px;">Powered by IsuruEats</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Read receipt data from sessionStorage ──────────────────────────────────
+const raw = sessionStorage.getItem('receipt_data');
+let data = null;
+try { data = raw ? JSON.parse(raw) : null; } catch(e) {}
+
+// ── Also support URL params as fallback ───────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+
+// ── Build the receipt ─────────────────────────────────────────────────────
+function fmt(n) {
+  return 'LKR ' + Math.round(n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function buildReceipt(d) {
+  const type = (d.order_type || d.type || 'takeaway').toLowerCase();
+  const restName  = (d.restaurant_name || 'GRAND OCEANPARK RESTAURANT').toUpperCase();
+  const phone     = d.restaurant_phone || '+94 11 234 5678';
+  const address   = d.restaurant_address || '';
+
+  // Restaurant header
+  const nameParts = restName.split(' ');
+  document.getElementById('rest-name').textContent = nameParts.slice(0, -1).join(' ') || restName;
+  document.querySelector('.r-bold.r-md').textContent = nameParts.slice(-1)[0] || '';
+  document.getElementById('rest-contact').innerHTML =
+    `📞 ${phone}` + (address ? `<br>${address}` : '');
+
+  // Receipt type banner
+  const typeLabels = { dinein:'DINE-IN RECEIPT', dining:'DINE-IN RECEIPT', takeaway:'TAKEAWAY RECEIPT', delivery:'DELIVERY RECEIPT' };
+  document.getElementById('receipt-type-banner').textContent = typeLabels[type] || 'RECEIPT';
+
+  // Order info
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const timeStr = now.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+
+  let infoRows = [
+    ['Receipt No', '#' + (d.receipt_no || String(d.order_id || d.id || Date.now()).slice(-6).toUpperCase())],
+    ['Order ID',   d.order_id || d.id || '—'],
+    ['Date',       d.date || dateStr],
+    ['Time',       d.time || timeStr],
+    ['Cashier',    d.cashier || d.served_by || 'Staff'],
+    ['Customer',   d.customer_name || 'Walk-in'],
+  ];
+  if (type === 'delivery') {
+    infoRows.push(['Phone', d.phone || '—']);
+    infoRows.push(['Address', d.address || '—']);
+  }
+  if (type === 'dinein' || type === 'dining') {
+    infoRows.push(['Table', 'Table ' + (d.table_no || '—')]);
+    infoRows.push(['Guests', (d.guests || 1) + ' pax']);
+    infoRows.push(['Waiter', d.waiter || 'Staff']);
+  }
+
+  document.getElementById('order-info-block').innerHTML = infoRows.map(([k,v]) =>
+    `<div class="r-row"><span>${k}:</span><span class="r-bold">${v}</span></div>`
+  ).join('');
+
+  // Items
+  const items = d.items || [];
+  document.getElementById('items-block').innerHTML = items.map(it => {
+    const qty  = it.quantity || it.qty || 1;
+    const price= it.price || 0;
+    const lineTotal = qty * price;
+    const note = it.note || it.addons || '';
+    return `
+      <div class="item-block">
+        <div class="r-row">
+          <span class="item-name">${it.name || it.title}</span>
+          <span class="item-qty">${qty}</span>
+          <span class="item-amt">${(lineTotal).toLocaleString('en-US',{minimumFractionDigits:2})}</span>
+        </div>
+        <div class="item-unit">@ LKR ${price.toLocaleString('en-US',{minimumFractionDigits:2})} each</div>
+        ${note ? `<div class="item-note">↳ ${note}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  // Summary
+  const subtotal    = d.subtotal   || items.reduce((s,i)=>s+(i.price||0)*(i.quantity||i.qty||1),0);
+  const serviceCharge = d.service_charge != null ? d.service_charge : Math.round(subtotal * 0.10);
+  const vat         = d.vat != null ? d.vat : 0;
+  const discount    = d.discount   || 0;
+  const total       = d.total      || (subtotal + serviceCharge + vat - discount);
+  const itemCount   = items.reduce((s,i)=>s+(i.quantity||i.qty||1),0);
+
+  let summaryRows = [
+    ['Items Count', itemCount + ' item' + (itemCount!==1?'s':'')],
+    ['Subtotal',    fmt(subtotal)],
+  ];
+  if (serviceCharge) summaryRows.push(['Service (10%)', fmt(serviceCharge)]);
+  if (vat)           summaryRows.push(['VAT (8%)',       fmt(vat)]);
+  if (discount)      summaryRows.push(['Discount',      '- ' + fmt(discount)]);
+
+  document.getElementById('summary-block').innerHTML = summaryRows.map(([k,v]) =>
+    `<div class="r-row" style="margin-bottom:2px;"><span>${k}:</span><span>${v}</span></div>`
+  ).join('');
+
+  document.getElementById('total-amt').textContent = fmt(total);
+
+  // Payment
+  const method   = (d.payment_method || d.method || 'CASH').toUpperCase();
+  const cash     = d.cash_received || 0;
+  const change   = d.change || (cash > total ? cash - total : 0);
+  let payHtml = `<div class="r-row" style="margin-bottom:4px;"><span>PAYMENT:</span><span>${method}</span></div>`;
+  if (cash) {
+    payHtml += `<div class="r-row"><span>Cash Received:</span><span>${fmt(cash)}</span></div>`;
+    payHtml += `<div class="r-row r-bold"><span>Change:</span><span>${fmt(change)}</span></div>`;
+  }
+  document.getElementById('payment-block').innerHTML = payHtml;
+
+  // Table block (dine-in only — shows active rounds summary)
+  if ((type==='dinein'||type==='dining') && d.rounds && d.rounds.length>0) {
+    const tb = document.getElementById('table-block');
+    tb.style.display='block';
+    tb.innerHTML = `<hr class="r-dash"><div class="r-center r-bold r-xs" style="margin-bottom:4px;">── ROUND SUMMARY ──</div>` +
+      d.rounds.map((r,i)=>`<div class="r-row r-xs"><span>Round ${i+1} (${r.items?.length||0} items):</span><span>${fmt(r.items?.reduce((s,it)=>s+(it.price||0)*(it.qty||1),0)||0)}</span></div>`).join('');
+  }
+
+  // Footer based on type
+  const footers = {
+    dinein:'Thank you for dining with us! 🍽️',
+    dining:'Thank you for dining with us! 🍽️',
+    takeaway:'Thank you for your order! Please collect at counter.',
+    delivery:'Thank you! Your order is on its way. 🛵'
+  };
+  document.getElementById('footer-block').innerHTML = `
+    <div class="r-bold">${footers[type]||'Thank you for visiting us!'}</div>
+    <div class="r-xs" style="margin-top:4px;">Powered by IsuruEats</div>
+  `;
+
+  // Update page title
+  document.title = `Receipt #${d.receipt_no||String(d.order_id||Date.now()).slice(-6)} — ${restName}`;
+}
+
+// ── Render ──────────────────────────────────────────────────────────────────
+if (data) {
+  buildReceipt(data);
+  // Auto-print if requested
+  if (data.auto_print) {
+    window.addEventListener('load', () => setTimeout(() => window.print(), 400));
+  }
+} else {
+  // Show demo receipt if no data
+  buildReceipt({
+    order_type: 'takeaway',
+    restaurant_name: 'GRAND OCEANPARK RESTAURANT',
+    restaurant_phone: '+94 11 234 5678',
+    receipt_no: '230864',
+    order_id: 'ORD-2026-0023',
+    cashier: 'Main Admin',
+    customer_name: 'Walk-in',
+    payment_method: 'cash',
+    cash_received: 8000,
+    items: [
+      { name: 'Fruits Ice Cream Kottu', price: 950, quantity: 2 },
+      { name: 'Chicken Fried Rice (Small)', price: 900, quantity: 1, note: 'Extra spicy' },
+      { name: 'Cheese Kottu', price: 1650, quantity: 2 }
+    ],
+    subtotal: 6100,
+    service_charge: 610,
+    vat: 488,
+    discount: 198,
+    total: 7000
+  });
+}
+
+// ── Helper: Call this from POS pages to open receipt ───────────────────────
+// Usage:
+//   sessionStorage.setItem('receipt_data', JSON.stringify({...}));
+//   window.open('/admin/receipt.html', '_blank', 'width=420,height=700');
+</script>
+</body>
+</html>

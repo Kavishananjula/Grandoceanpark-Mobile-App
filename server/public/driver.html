@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rider Console</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial;
+        margin: 0;
+        background: #fff7e2;
+        color: #1b2b3a;
+      }
+      header {
+        padding: 12px 16px;
+        font-weight: 800;
+        background: #f2c66d;
+      }
+      main {
+        padding: 16px;
+        display: grid;
+        gap: 16px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      }
+      .title {
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+      input,
+      button {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+      }
+      button {
+        background: #1b2b3a;
+        color: #fff;
+        border: none;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .secondary {
+        background: #fff;
+        color: #1b2b3a;
+        border: 1px solid #e2e8f0;
+      }
+      .row {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .muted {
+        color: #6b7785;
+        font-size: 12px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      .totals {
+        margin-top: 12px;
+        border-top: 1px dashed #e2e8f0;
+        padding-top: 10px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Rider Console</header>
+    <main>
+      <div id="login-card" class="card">
+        <div class="title">Login</div>
+        <div class="row">
+          <input id="username" placeholder="Username" />
+          <input id="password" type="password" placeholder="Password" />
+          <button id="login-btn">Sign In</button>
+          <div id="login-error" class="muted"></div>
+        </div>
+      </div>
+      <div id="order-card" class="card" style="display: none">
+        <div class="title">Order</div>
+        <div id="order-meta" class="row"></div>
+        <div id="order-items" class="row"></div>
+        <div id="order-totals" class="row"></div>
+        <div class="actions">
+          <button id="start-btn">Start Delivery</button>
+          <button id="delivered-btn" class="secondary">Mark Delivered</button>
+          <span id="loc-status" class="muted"></span>
+        </div>
+      </div>
+    </main>
+    <script>
+      const API = (p) => `${location.origin.replace(/\/$/, "")}/api${p}`;
+      const url = new URL(location.href);
+      const orderId = url.searchParams.get("order");
+      let token = localStorage.getItem("driverToken") || "";
+      let watchId = null;
+      function authed() {
+        return !!token;
+      }
+      function showLogin(show) {
+        document.getElementById("login-card").style.display = show
+          ? "block"
+          : "none";
+      }
+      function showOrder(show) {
+        document.getElementById("order-card").style.display = show
+          ? "block"
+          : "none";
+      }
+      async function login() {
+        const u = document.getElementById("username").value.trim();
+        const p = document.getElementById("password").value.trim();
+        document.getElementById("login-error").textContent = "";
+        try {
+          const res = await fetch(API("/driver/login"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: u, password: p }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data?.ok) {
+            throw new Error("Invalid credentials");
+          }
+          token = data.token;
+          localStorage.setItem("driverToken", token);
+          await loadOrder();
+          showLogin(false);
+          showOrder(true);
+        } catch (e) {
+          document.getElementById("login-error").textContent =
+            e.message || "Login failed";
+        }
+      }
+      async function loadOrder() {
+        if (!orderId) return;
+        const res = await fetch(
+          API(`/orders/${orderId}`) + `?t=${Date.now()}`,
+          { cache: "no-store" },
+        );
+        const ord = await res.json();
+        const meta = document.getElementById("order-meta");
+        meta.innerHTML = `
+          <div class="muted">Order #${ord.id}</div>
+          <div class="muted">Status: ${ord.status}</div>
+          <div class="muted">Customer: ${ord.contact_name}</div>
+          <div class="muted">Phone: ${ord.contact_phone}</div>
+          <div class="muted">Address: ${ord.contact_address}</div>
+        `;
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        document.getElementById("order-items").innerHTML =
+          items
+            .map((i) => {
+              const unit = Number(i.price || 0);
+              const qty = Number(i.quantity || 1);
+              const total = unit * qty;
+              const portion = i.portion || "full";
+              const addons = Array.isArray(i.addons) ? i.addons : [];
+              const addonsText = addons
+                .filter((a) => a && String(a.label || "").trim())
+                .map(
+                  (a) =>
+                    `${String(a.label || "").trim()} (+LKR ${Number(a.price || 0).toFixed(2)})`,
+                )
+                .join(" • ");
+              return `
+            <div class="grid2">
+              <div>${i.name} <span class="muted">(${portion}) × ${qty}</span></div>
+              <div>LKR ${total.toFixed(2)}</div>
+            </div>
+            ${addonsText ? `<div class="muted" style="margin:-4px 0 6px 0">Add-ons: ${addonsText}</div>` : ""}
+          `;
+            })
+            .join("") || '<div class="muted">No items</div>';
+        document.getElementById("order-totals").innerHTML = `
+          <div class="grid2"><div>Subtotal</div><div>LKR ${Number(ord.subtotal || 0).toFixed(2)}</div></div>
+          <div class="grid2"><div>Delivery</div><div>LKR ${Number(ord.delivery_fee || 0).toFixed(2)}</div></div>
+          <div class="grid2" style="font-weight:800"><div>Total</div><div>LKR ${Number(ord.total || 0).toFixed(2)}</div></div>
+        `;
+      }
+      async function updateStatus(status, lat, lng) {
+        if (!orderId) return;
+        const body = { status };
+        if (typeof lat === "number" && typeof lng === "number") {
+          body.lat = lat;
+          body.lng = lng;
+        }
+        await fetch(API(`/orders/${orderId}/status`), {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-driver-token": token,
+          },
+          body: JSON.stringify(body),
+        });
+      }
+      function startWatch() {
+        if (watchId != null) return;
+        document.getElementById("loc-status").textContent =
+          "Starting location updates…";
+        if (!("geolocation" in navigator)) {
+          document.getElementById("loc-status").textContent =
+            "Geolocation not available";
+          return;
+        }
+        watchId = navigator.geolocation.watchPosition(
+          async (pos) => {
+            const lat = pos.coords.latitude,
+              lng = pos.coords.longitude;
+            document.getElementById("loc-status").textContent =
+              `GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            await updateStatus("ontheway", lat, lng);
+          },
+          (err) => {
+            document.getElementById("loc-status").textContent =
+              "Location error";
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
+        );
+      }
+      function stopWatch() {
+        if (watchId != null) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+      }
+      document.getElementById("login-btn").onclick = login;
+      document.getElementById("start-btn").onclick = async () => {
+        await updateStatus("ontheway");
+        startWatch();
+      };
+      document.getElementById("delivered-btn").onclick = async () => {
+        await updateStatus("delivered");
+        stopWatch();
+        document.getElementById("loc-status").textContent = "Delivered";
+      };
+      (async () => {
+        if (authed()) {
+          showLogin(false);
+          showOrder(true);
+          await loadOrder();
+        } else {
+          showLogin(true);
+          showOrder(false);
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+1. Kottu
+1.1. Cheese Kottu - 1200rs
+1.2. Chicken Kottu - 1500rs
+1.3. Beef Kottu - 1700rs
+1.4. Egg Kottu - 1050rs
+
+2. Rice
+2.1. Rice and Curry
+2.1.1. Omelette - 250rs
+2.1.2. Chicken Curry - 550rs
+2.1.3. Poppadom - 80rs
+2.1.4. Parippu Curry - 180rs
+2.2. Fried Rice - 950rs
+2.3. Chicken Fried Rice - 1250rs
+2.4. Seafood Fried Rice - 1450rs
+
+3. Noodles
+3.1. Vegetable Noodles - 850rs
+3.2. Chicken Noodles - 1150rs
+3.3. Seafood Noodles - 1400rs
+
+4. Drinks
+4.1. Soft Drinks
+4.1.1. Coca Cola - 250rs
+4.1.2. Sprite - 250rs
+4.1.3. Cream Soda - 240rs
+4.2. Fresh Juice
+4.2.1. Mango Juice - 450rs
+4.2.2. Avocado Juice - 550rs

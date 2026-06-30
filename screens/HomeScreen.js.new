@@ -1,0 +1,1327 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Constants from "expo-constants";
+import { Image as ExpoImage } from "expo-image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+    Dimensions,
+    FlatList,
+    Pressable,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
+
+import { useFocusEffect } from "@react-navigation/native";
+import { router } from "expo-router";
+import { useCart } from "../components/CartContext";
+import FooterNav from "../components/FooterNav";
+import TopHeader from "../components/TopHeader";
+
+const { width: SCREEN_W } = Dimensions.get("window");
+const CARD_W = SCREEN_W - 32;
+
+const API_HOST = (() => {
+  const env = process.env?.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (env) return env;
+  const host =
+    Constants?.expoGoConfig?.debuggerHost?.split?.(":")?.[0] ||
+    Constants?.expoConfig?.hostUri?.split?.(":")?.[0];
+  if (host) return `http://${host}:4000`;
+  return "http://localhost:4000";
+})();
+
+function formatImageUrl(url) {
+  if (!url) return "";
+  const str = String(url);
+  if (/^https?:\/\//i.test(str)) return str;
+  const path = str.startsWith("/") ? str : "/" + str;
+  return `${API_HOST}${path}`;
+}
+
+const ORDER_TYPE_INFO = {
+  delivery: {
+    label: "Delivery",
+    icon: "motorbike",
+    color: "#F59E0B",
+    bg: "#FEF3C7",
+  },
+  dinein: {
+    label: "Dine In",
+    icon: "silverware-fork-knife",
+    color: "#10B981",
+    bg: "#D1FAE5",
+  },
+  takeaway: {
+    label: "Takeaway",
+    icon: "shopping-outline",
+    color: "#EF4444",
+    bg: "#FEE2E2",
+  },
+};
+
+const CAT_COLORS = [
+  "#FEF3C7",
+  "#D1FAE5",
+  "#FEE2E2",
+  "#EDE9FE",
+  "#CFFAFE",
+  "#FCE7F3",
+];
+const CAT_ICON_COLORS = [
+  "#F59E0B",
+  "#10B981",
+  "#EF4444",
+  "#8B5CF6",
+  "#06B6D4",
+  "#EC4899",
+];
+const CAT_ICONS = {
+  friedrice: "rice",
+  kottu: "silverware-fork-knife",
+  short: "food",
+  buns: "hamburger",
+  noodles: "noodles",
+  drinks: "cup",
+};
+
+export default function HomeScreen({ focus }) {
+  const [spIndex, setSpIndex] = useState(0);
+  const spRef = useRef(null);
+  const scrollRef = useRef(null);
+  const { addItem, customerName, customerPhone, pendingOrderMeta } = useCart();
+  const [homeBanner, setHomeBanner] = useState(null);
+  const [restaurantLogo, setRestaurantLogo] = useState(null);
+  const [discountPct, setDiscountPct] = useState(10);
+
+  const [categories, setCategories] = useState([
+    { id: "friedrice", label: "Fried Rice" },
+    { id: "kottu", label: "Kottu" },
+    { id: "short", label: "Short Eats" },
+    { id: "buns", label: "Buns" },
+    { id: "noodles", label: "Noodles" },
+    { id: "drinks", label: "Drinks" },
+  ]);
+
+  const [specials, setSpecials] = useState([
+    {
+      id: "sp1",
+      title: "30% Off Kottu",
+      subtitle: "Available until 10 p.m.",
+      image:
+        "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=800",
+    },
+    {
+      id: "sp2",
+      title: "Fried Rice Combo",
+      subtitle: "Free Drink with every order",
+      image:
+        "https://images.unsplash.com/photo-1512058564366-c9e3c4a06c3c?q=80&w=800",
+    },
+    {
+      id: "sp3",
+      title: "Short Eats Deal",
+      subtitle: "Buy 2 Get 1 Free",
+      image:
+        "https://images.unsplash.com/photo-1604909053196-22bb8c34e9a2?q=80&w=800",
+    },
+  ]);
+
+  const [popularItems, setPopularItems] = useState([]);
+  const [bestSellers, setBestSellers] = useState([]);
+  const [bestOpenId, setBestOpenId] = useState(null);
+  const [bestDraftQty, setBestDraftQty] = useState({});
+
+  useEffect(() => {
+    if (!specials.length) return;
+    const t = setInterval(() => {
+      setSpIndex((prev) => {
+        const next = (prev + 1) % specials.length;
+        try {
+          spRef.current?.scrollToIndex?.({ index: next, animated: true });
+        } catch {}
+        return next;
+      });
+    }, 4000);
+    return () => clearInterval(t);
+  }, [specials.length]);
+
+  const load = useCallback(async () => {
+    try {
+      const ts = Date.now();
+      const res = await fetch(`${API_HOST}/api/home?t=${ts}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+
+      if (data?.homeBanner && typeof data.homeBanner === "object") {
+        const hb = data.homeBanner || {};
+        let img = hb.image || "";
+        if (img && !/^https?:\/\//i.test(img)) {
+          img = `${API_HOST}${img.startsWith("/") ? "" : "/"}${img}`;
+        }
+        setHomeBanner({ ...hb, image: img });
+      } else {
+        setHomeBanner(null);
+      }
+
+      if (data?.restaurantLogo && typeof data.restaurantLogo === "object") {
+        const rl = data.restaurantLogo || {};
+        const img = formatImageUrl(rl.image || "");
+        setRestaurantLogo({ ...rl, image: img });
+      } else {
+        setRestaurantLogo(null);
+      }
+
+      const pctRaw = Number(data?.discountPct ?? 10);
+      setDiscountPct(
+        Number.isFinite(pctRaw)
+          ? Math.max(0, Math.min(100, Math.round(pctRaw)))
+          : 10,
+      );
+
+      if (Array.isArray(data.specials)) {
+        setSpecials(
+          data.specials.map((s) => {
+            const img = formatImageUrl(s.image);
+            return {
+              id: String(s.id),
+              title: s.title || s.name || "",
+              subtitle: s.subtitle || s.description || s.desc || "",
+              price: s.price || null,
+              image: img,
+            };
+          }),
+        );
+      }
+      if (Array.isArray(data.categories)) {
+        setCategories(
+          data.categories.map((c) => {
+            return {
+              id: c.slug || String(c.id),
+              label: c.label,
+              image: formatImageUrl(c.image),
+            };
+          }),
+        );
+      }
+      if (Array.isArray(data.homeItems) && data.homeItems.length > 0) {
+        setPopularItems(
+          data.homeItems.map((m) => ({
+            id: String(m.id),
+            title: m.title,
+            description: String(m.description || ""),
+            image: formatImageUrl(m.image),
+            price: typeof m.price === "number" ? m.price : undefined,
+          })),
+        );
+      } else if (Array.isArray(data.more)) {
+        setPopularItems(
+          data.more.map((m) => ({
+            id: String(m.id),
+            title: m.title,
+            description: "",
+            image: formatImageUrl(m.image),
+            price: typeof m.price === "number" ? m.price : undefined,
+          })),
+        );
+      } else {
+        setPopularItems([]);
+      }
+      if (Array.isArray(data.bestSellers)) {
+        setBestSellers(
+          data.bestSellers.map((m) => ({
+            id: String(m.id),
+            title: m.title,
+            image: formatImageUrl(m.image),
+            price: typeof m.price === "number" ? m.price : undefined,
+            allowHalf: Number(m.allow_half || 0) > 0,
+            allowFull: Number(m.allow_full ?? 1) > 0,
+          })),
+        );
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const hello = useMemo(() => {
+    const h = new Date().getHours();
+    if (h < 12) return "Good Morning";
+    if (h < 17) return "Good Afternoon";
+    return "Good Evening";
+  }, []);
+
+  const displayName = useMemo(() => {
+    const name = String(customerName || "").trim();
+    if (name) return name.split(" ")[0];
+    const phone = String(customerPhone || "").trim();
+    if (phone) return phone;
+    return "Guest";
+  }, [customerName, customerPhone]);
+
+  const orderType = pendingOrderMeta?.orderType ?? "delivery";
+  const otInfo = ORDER_TYPE_INFO[orderType] ?? ORDER_TYPE_INFO.delivery;
+
+  return (
+    <View style={styles.root}>
+      <TopHeader
+        title="Grand Ocean Park"
+        subtitle={`${hello}, ${displayName}!`}
+        showBack={false}
+        showOrderType
+      />
+
+      {/* Order Type Banner — context-appropriate for all 3 types */}
+      <View style={styles.orderTypeBanner}>
+        {/* Left: change button */}
+        <Pressable
+          onPress={() => router.replace("/")}
+          style={[styles.changeBtn, { backgroundColor: otInfo.color }]}
+        >
+          <Text style={styles.changeBtnText}>Change</Text>
+        </Pressable>
+
+        {/* Center: order label */}
+        <View style={styles.orderTypeText}>
+          <Text style={styles.orderTypeLabel}>{otInfo.label} order</Text>
+        </View>
+
+        {/* Right: icon + context info based on order type */}
+        <View style={styles.deliveryInfoRow}>
+          <MaterialCommunityIcons
+            name={otInfo.icon}
+            size={22}
+            color="#C8832A"
+          />
+          {orderType === "delivery" && (
+            <View style={styles.deliveryTimesCol}>
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>30–45 min</Text>
+                <Text style={styles.deliveryTimeLabel}>Delivery</Text>
+              </View>
+              <View style={styles.deliveryDot} />
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>Fee Rs 250</Text>
+                <Text style={styles.deliveryTimeLabel}>Fixed</Text>
+              </View>
+            </View>
+          )}
+          {orderType === "takeaway" && (
+            <View style={styles.deliveryTimesCol}>
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>15–20 min</Text>
+                <Text style={styles.deliveryTimeLabel}>Ready in</Text>
+              </View>
+              <View style={styles.deliveryDot} />
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>Counter</Text>
+                <Text style={styles.deliveryTimeLabel}>Pick up</Text>
+              </View>
+            </View>
+          )}
+          {orderType === "dinein" && (
+            <View style={styles.deliveryTimesCol}>
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>Table</Text>
+                <Text style={styles.deliveryTimeLabel}>Service</Text>
+              </View>
+              <View style={styles.deliveryDot} />
+              <View style={styles.deliveryTimeItem}>
+                <Text style={styles.deliveryTimeVal}>Dine In</Text>
+                <Text style={styles.deliveryTimeLabel}>Enjoy!</Text>
+              </View>
+            </View>
+          )}
+        </View>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={false}
+            onRefresh={load}
+            tintColor="#F59E0B"
+            colors={["#F59E0B"]}
+          />
+        }
+      >
+        {/* Brand Card — matches image 1 */}
+        <View style={styles.brandCard}>
+          <View style={styles.brandLogoWrap}>
+            <ExpoImage
+              source={
+                restaurantLogo?.image
+                  ? { uri: restaurantLogo.image }
+                  : require("../assets/images/logo.webp")
+              }
+              style={styles.brandLogo}
+              contentFit="contain"
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.brandTitle}>GRAND OCEAN PARK</Text>
+            <Text style={styles.brandTitleStrong}>RESTAURANT</Text>
+            <View style={styles.brandRow}>
+              <View style={styles.brandOpenBadge}>
+                <Text style={styles.brandOpenText}>
+                  Open - 8:00 AM - 11:00 PM
+                </Text>
+              </View>
+            </View>
+            <View style={styles.brandMeta}>
+              <Text style={styles.brandRating}>4.8 ★</Text>
+              <Text style={styles.brandRatingLabel}>Rating</Text>
+              <View style={styles.brandDot} />
+              <Text style={styles.brandEveryDay}>Every Day</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Hero Admin Banner — full width, no overlay text */}
+        {homeBanner?.image && (
+          <View style={styles.heroContainer}>
+            <ExpoImage
+              source={{ uri: homeBanner.image }}
+              style={styles.heroImage}
+              contentFit="cover"
+              cachePolicy="disk"
+            />
+          </View>
+        )}
+
+        {/* Our Menu Category — Horizontal Scroll */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Our Menu Category</Text>
+          <Pressable
+            onPress={() =>
+              router.push(`/category/${categories[0]?.id || "friedrice"}`)
+            }
+          >
+            <Text style={styles.seeAll}>See All</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.menuScrollContent}
+          style={styles.menuScroll}
+        >
+          {categories.map((c, index) => {
+            const bgColor = CAT_COLORS[index % CAT_COLORS.length];
+            const iconColor = CAT_ICON_COLORS[index % CAT_ICON_COLORS.length];
+            return (
+              <Pressable
+                key={c.id}
+                style={styles.categoryCard}
+                onPress={() => router.push(`/category/${c.id}`)}
+              >
+                {c.image ? (
+                  <ExpoImage
+                    source={{ uri: c.image }}
+                    style={styles.categoryImage}
+                    contentFit="cover"
+                    cachePolicy="disk"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.categoryFallback,
+                      { backgroundColor: bgColor },
+                    ]}
+                  >
+                    <MaterialCommunityIcons
+                      name={CAT_ICONS[c.id] || "food"}
+                      size={34}
+                      color={iconColor}
+                    />
+                  </View>
+                )}
+                <View style={styles.categoryNameOverlay} />
+                <View style={styles.categoryNameBar}>
+                  <Text style={styles.categoryName} numberOfLines={2}>
+                    {c.label}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Specials Carousel */}
+        <View style={styles.todaySpecialsBanner}>
+          <Text style={styles.todaySpecialsText}>Today's Specials</Text>
+        </View>
+        <View style={styles.carouselContainer}>
+          <FlatList
+            ref={spRef}
+            data={specials}
+            keyExtractor={(item) => item.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={CARD_W + 16}
+            decelerationRate="fast"
+            onMomentumScrollEnd={(e) => {
+              const idx = Math.round(
+                e.nativeEvent.contentOffset.x / (CARD_W + 16),
+              );
+              setSpIndex(Math.max(0, Math.min(idx, specials.length - 1)));
+            }}
+            getItemLayout={(_, index) => ({
+              length: CARD_W + 16,
+              offset: (CARD_W + 16) * index,
+              index,
+            })}
+            onScrollToIndexFailed={() => {}}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/special/[id]",
+                    params: { id: String(item.id) },
+                  })
+                }
+                style={[styles.specialCard, { width: CARD_W }]}
+              >
+                <ExpoImage
+                  source={{ uri: item.image }}
+                  style={styles.specialImage}
+                  contentFit="cover"
+                  cachePolicy="disk"
+                />
+                <View style={styles.specialGradient} />
+                <View style={styles.specialBadge}>
+                  <Text style={styles.specialBadgeText}>
+                    {discountPct}% DIS
+                  </Text>
+                </View>
+                <View style={styles.specialContent}>
+                  <Text style={styles.specialTitle} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  {(() => {
+                    const sub = String(item.subtitle || "").trim();
+                    if (!sub) return null;
+                    const text = /^available/i.test(sub)
+                      ? sub
+                      : `Available at ${sub}`;
+                    return (
+                      <Text style={styles.specialSubtitle} numberOfLines={1}>
+                        {text}
+                      </Text>
+                    );
+                  })()}
+                </View>
+              </Pressable>
+            )}
+          />
+        </View>
+
+        <View style={styles.dotsRow}>
+          {specials.map((s, idx) => (
+            <Pressable
+              key={s.id}
+              onPress={() => {
+                setSpIndex(idx);
+                try {
+                  spRef.current?.scrollToIndex?.({
+                    index: idx,
+                    animated: true,
+                  });
+                } catch {}
+              }}
+              style={[styles.dot, idx === spIndex && styles.dotActive]}
+            />
+          ))}
+        </View>
+
+        {popularItems.length > 0 && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Popular Items</Text>
+              <Pressable onPress={() => router.push("/menu")}>
+                <Text style={styles.seeAll}>See All</Text>
+              </Pressable>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.popularScrollContent}
+            >
+              {popularItems.map((item) => (
+                <Pressable
+                  key={String(item.id)}
+                  style={styles.popularCard}
+                  onPress={() => router.push(`/dish/${item.id}`)}
+                >
+                  <ExpoImage
+                    source={{ uri: item.image }}
+                    style={styles.popularImage}
+                    contentFit="cover"
+                    cachePolicy="disk"
+                  />
+                  <View style={styles.popularBadge}>
+                    <Text style={styles.popularBadgeText}>Popular</Text>
+                  </View>
+                  <View style={styles.popularInfo}>
+                    <Text style={styles.popularName} numberOfLines={2}>
+                      {item.title}
+                    </Text>
+                    {item.price !== undefined ? (
+                      <Text style={styles.popularPrice}>
+                        Rs. {Number(item.price).toFixed(2)}
+                      </Text>
+                    ) : null}
+                    {item.price !== undefined ? (
+                      <Pressable
+                        style={styles.popularAddBtn}
+                        onPress={(e) => {
+                          e?.stopPropagation?.();
+                          addItem({
+                            id: `item-${item.id}`,
+                            name: String(item.title || "Item"),
+                            price: Number(item.price),
+                            image: item.image,
+                            quantity: 1,
+                          });
+                        }}
+                      >
+                        <Text style={styles.popularAddBtnText}>Add</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </>
+        )}
+
+        {/* Our Best Sellers */}
+        {bestSellers.length > 0 && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Our Best Sellers</Text>
+            </View>
+            <View style={styles.bestSellersWrap}>
+              {bestSellers.map((item, idx) => (
+                <View key={String(item.id)} style={styles.bestSellerCard}>
+                  <Pressable
+                    style={styles.bestSellerMain}
+                    onPress={() => router.push(`/dish/${item.id}`)}
+                  >
+                    <View style={styles.bestSellerImgWrap}>
+                      <ExpoImage
+                        source={{ uri: item.image }}
+                        style={styles.bestSellerImg}
+                        contentFit="cover"
+                        cachePolicy="disk"
+                      />
+                    </View>
+                    <View style={styles.bestSellerInfo}>
+                      <Text style={styles.bestSellerName} numberOfLines={2}>
+                        {item.title}
+                      </Text>
+                      {item.price !== undefined ? (
+                        <Text style={styles.bestSellerPrice}>
+                          Rs. {Number(item.price).toFixed(2)}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Pressable
+                      onPress={(e) => {
+                        e?.stopPropagation?.();
+                        if (item.price === undefined) return;
+                        setBestOpenId((prev) =>
+                          prev === item.id ? null : item.id,
+                        );
+                        setBestDraftQty((prev) => {
+                          if (prev[item.id]) return prev;
+                          return {
+                            ...prev,
+                            [item.id]: {
+                              half: !item.allowFull && item.allowHalf ? 1 : 0,
+                              full: item.allowFull ? 1 : 0,
+                            },
+                          };
+                        });
+                      }}
+                      style={styles.bestSellerAddBtn}
+                    >
+                      <Text style={styles.bestSellerAddText}>Add</Text>
+                    </Pressable>
+                  </Pressable>
+
+                  {bestOpenId === item.id &&
+                  item.price !== undefined &&
+                  (item.allowHalf || item.allowFull)
+                    ? (() => {
+                        const qty = bestDraftQty[item.id] || {
+                          half: 0,
+                          full: 0,
+                        };
+                        const unitFull = Math.round(Number(item.price || 0));
+                        const unitHalf = Math.round(
+                          Number(item.price || 0) * 0.6,
+                        );
+                        const canAdd =
+                          (item.allowFull ? qty.full : 0) +
+                            (item.allowHalf ? qty.half : 0) >
+                          0;
+
+                        return (
+                          <View style={styles.bestSellerPanel}>
+                            {item.allowHalf ? (
+                              <View style={styles.bestSellerPanelRow}>
+                                <View style={{ flex: 1 }}>
+                                  <Text style={styles.bestSellerPanelPortion}>
+                                    Half
+                                  </Text>
+                                  <Text style={styles.bestSellerPanelPrice}>
+                                    Rs {unitHalf}
+                                  </Text>
+                                </View>
+                                <View style={styles.bestSellerQty}>
+                                  <Pressable
+                                    onPress={() =>
+                                      setBestDraftQty((prev) => ({
+                                        ...prev,
+                                        [item.id]: {
+                                          ...qty,
+                                          half: Math.max(0, qty.half - 1),
+                                        },
+                                      }))
+                                    }
+                                    style={[
+                                      styles.bestSellerQtyBtn,
+                                      { opacity: qty.half === 0 ? 0.5 : 1 },
+                                    ]}
+                                  >
+                                    <Text style={styles.bestSellerQtyText}>
+                                      −
+                                    </Text>
+                                  </Pressable>
+                                  <Text style={styles.bestSellerQtyVal}>
+                                    {qty.half}
+                                  </Text>
+                                  <Pressable
+                                    onPress={() =>
+                                      setBestDraftQty((prev) => ({
+                                        ...prev,
+                                        [item.id]: {
+                                          ...qty,
+                                          half: qty.half + 1,
+                                        },
+                                      }))
+                                    }
+                                    style={styles.bestSellerQtyBtn}
+                                  >
+                                    <Text style={styles.bestSellerQtyText}>
+                                      +
+                                    </Text>
+                                  </Pressable>
+                                </View>
+                              </View>
+                            ) : null}
+
+                            {item.allowFull ? (
+                              <View
+                                style={[
+                                  styles.bestSellerPanelRow,
+                                  item.allowHalf &&
+                                    styles.bestSellerPanelRowBorder,
+                                ]}
+                              >
+                                <View style={{ flex: 1 }}>
+                                  <Text style={styles.bestSellerPanelPortion}>
+                                    Full
+                                  </Text>
+                                  <Text style={styles.bestSellerPanelPrice}>
+                                    Rs {unitFull}
+                                  </Text>
+                                </View>
+                                <View style={styles.bestSellerQty}>
+                                  <Pressable
+                                    onPress={() =>
+                                      setBestDraftQty((prev) => ({
+                                        ...prev,
+                                        [item.id]: {
+                                          ...qty,
+                                          full: Math.max(0, qty.full - 1),
+                                        },
+                                      }))
+                                    }
+                                    style={[
+                                      styles.bestSellerQtyBtn,
+                                      { opacity: qty.full === 0 ? 0.5 : 1 },
+                                    ]}
+                                  >
+                                    <Text style={styles.bestSellerQtyText}>
+                                      −
+                                    </Text>
+                                  </Pressable>
+                                  <Text style={styles.bestSellerQtyVal}>
+                                    {qty.full}
+                                  </Text>
+                                  <Pressable
+                                    onPress={() =>
+                                      setBestDraftQty((prev) => ({
+                                        ...prev,
+                                        [item.id]: {
+                                          ...qty,
+                                          full: qty.full + 1,
+                                        },
+                                      }))
+                                    }
+                                    style={styles.bestSellerQtyBtn}
+                                  >
+                                    <Text style={styles.bestSellerQtyText}>
+                                      +
+                                    </Text>
+                                  </Pressable>
+                                </View>
+                              </View>
+                            ) : null}
+
+                            <Pressable
+                              style={[
+                                styles.bestSellerPanelAddBtn,
+                                { opacity: canAdd ? 1 : 0.6 },
+                              ]}
+                              onPress={() => {
+                                if (!canAdd) return;
+                                const baseId = `item-${item.id}`;
+                                if (item.allowHalf && qty.half > 0) {
+                                  addItem({
+                                    id: baseId,
+                                    name: `${item.title} (HALF)`,
+                                    price: unitHalf,
+                                    image: item.image,
+                                    portion: "half",
+                                    quantity: qty.half,
+                                  });
+                                }
+                                if (item.allowFull && qty.full > 0) {
+                                  addItem({
+                                    id: baseId,
+                                    name: `${item.title} (FULL)`,
+                                    price: unitFull,
+                                    image: item.image,
+                                    portion: "full",
+                                    quantity: qty.full,
+                                  });
+                                }
+                                setBestOpenId(null);
+                                setBestDraftQty((prev) => ({
+                                  ...prev,
+                                  [item.id]: {
+                                    half: 0,
+                                    full: item.allowFull ? 1 : 0,
+                                  },
+                                }));
+                              }}
+                            >
+                              <Text style={styles.bestSellerPanelAddText}>
+                                Add to Cart
+                              </Text>
+                            </Pressable>
+                          </View>
+                        );
+                      })()
+                    : null}
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      <FooterNav />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#FEF7ED" },
+  orderTypeBanner: {
+    marginHorizontal: 16,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  changeBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  changeBtnText: { fontSize: 12, fontWeight: "900", color: "#FFFFFF" },
+  orderTypeText: { flex: 1 },
+  orderTypeLabel: { fontSize: 13, fontWeight: "700", color: "#6B5B45" },
+  deliveryInfoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  deliveryTimesCol: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  deliveryTimeItem: { alignItems: "center" },
+  deliveryTimeVal: { fontSize: 12, fontWeight: "800", color: "#1b2b3a" },
+  deliveryTimeLabel: { fontSize: 10, fontWeight: "600", color: "#9A8878" },
+  deliveryDot: {
+    width: 1,
+    height: 24,
+    backgroundColor: "#F0E6D8",
+    marginHorizontal: 2,
+  },
+
+  scrollView: { flex: 1, backgroundColor: "#FEF7ED" },
+  scrollContent: { paddingBottom: 170 },
+
+  brandCard: {
+    marginHorizontal: 16,
+    marginTop: 10,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  brandLogoWrap: {
+    width: 70,
+    height: 70,
+    borderRadius: 12,
+    backgroundColor: "#2a2118",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  brandLogo: { width: 62, height: 52 },
+  brandTitle: {
+    fontSize: 13,
+    color: "#1b2b3a",
+    fontWeight: "700",
+    lineHeight: 17,
+    letterSpacing: 0.3,
+  },
+  brandTitleStrong: {
+    fontSize: 15,
+    color: "#1b2b3a",
+    fontWeight: "900",
+    lineHeight: 20,
+    letterSpacing: 0.3,
+  },
+  brandRow: { marginTop: 5 },
+  brandOpenBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#D1FAE5",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderWidth: 1,
+    borderColor: "#6EE7B7",
+  },
+  brandOpenText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#065F46",
+    letterSpacing: 0.1,
+  },
+  brandMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 5,
+  },
+  brandRating: { fontSize: 12, fontWeight: "900", color: "#C8832A" },
+  brandRatingLabel: { fontSize: 11, fontWeight: "600", color: "#9A8878" },
+  brandDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "#D1C5B8",
+    marginHorizontal: 2,
+  },
+  brandEveryDay: { fontSize: 11, fontWeight: "700", color: "#6B5B45" },
+
+  heroContainer: {
+    marginHorizontal: 20,
+    marginTop: 14,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  heroImage: { width: "100%", height: 210 },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(27,43,58,0.42)",
+  },
+  heroTextWrap: { position: "absolute", left: 14, right: 14, bottom: 14 },
+  specialTag: {
+    alignSelf: "flex-start",
+    backgroundColor: "#C8832A",
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginBottom: 8,
+  },
+  specialTagText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  heroMainText: {
+    color: "#fff",
+    fontWeight: "900",
+    fontSize: 34,
+    lineHeight: 40,
+    maxWidth: "90%",
+  },
+
+  statsRow: {
+    flexDirection: "row",
+    marginHorizontal: 20,
+    marginTop: 14,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+  },
+  statItem: { flex: 1, alignItems: "center", gap: 4 },
+  statValue: { fontSize: 14, fontWeight: "800", color: "#1b2b3a" },
+  statLabel: { fontSize: 11, color: "#9A8878", fontWeight: "600" },
+  statDivider: { width: 1, height: 36, backgroundColor: "#F0E6D8" },
+
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 22,
+    marginHorizontal: 20,
+    marginBottom: 12,
+  },
+  sectionTitle: { fontSize: 18, fontWeight: "800", color: "#1b2b3a" },
+  seeAll: { fontSize: 13, fontWeight: "700", color: "#C8832A" },
+
+  // Today's Specials orange banner (matches image 1)
+  todaySpecialsBanner: {
+    marginHorizontal: 16,
+    marginTop: 18,
+    marginBottom: 10,
+    backgroundColor: "#F59E0B",
+    borderRadius: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  todaySpecialsText: {
+    fontSize: 17,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    letterSpacing: 0.2,
+  },
+
+  carouselContainer: { marginLeft: 4 },
+  specialCard: {
+    height: 200,
+    borderRadius: 20,
+    overflow: "hidden",
+    marginRight: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
+  },
+  specialImage: { width: "100%", height: "100%" },
+  specialGradient: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.18)",
+  },
+  specialBadge: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    backgroundColor: "rgba(245,158,11,0.95)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  specialBadgeText: { color: "#1b2b3a", fontSize: 11, fontWeight: "900" },
+  specialContent: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 18,
+    gap: 4,
+  },
+  specialTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    textShadowColor: "rgba(0,0,0,0.5)",
+    textShadowRadius: 6,
+  },
+  specialSubtitle: {
+    fontSize: 13,
+    color: "rgba(255,255,255,0.9)",
+    fontWeight: "500",
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowRadius: 4,
+  },
+
+  dotsRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#D1D5DB" },
+  dotActive: { width: 24, backgroundColor: "#F59E0B", borderRadius: 3 },
+
+  // Our Menu — Horizontal Scroll
+  menuScroll: { marginTop: 0 },
+  menuScrollContent: { paddingHorizontal: 16, gap: 12, paddingBottom: 4 },
+  categoryCard: {
+    width: 140,
+    height: 100,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  categoryImage: { ...StyleSheet.absoluteFillObject },
+  categoryFallback: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  categoryNameOverlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 42,
+    backgroundColor: "rgba(0,0,0,0.35)",
+  },
+  categoryNameBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  categoryName: {
+    fontSize: 12,
+    fontWeight: "800",
+    textAlign: "center",
+    lineHeight: 16,
+    color: "#FFFFFF",
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowRadius: 6,
+  },
+
+  // Popular Items — Horizontal Scroll
+  popularScrollContent: { paddingHorizontal: 16, gap: 14, paddingBottom: 4 },
+  popularCard: {
+    width: 140,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  popularImage: { width: "100%", height: 100 },
+  popularBadge: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    backgroundColor: "rgba(27,43,58,0.85)",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  popularBadgeText: { color: "#F59E0B", fontSize: 9, fontWeight: "700" },
+  popularInfo: { padding: 10, flexDirection: 'column', flex: 1 },
+  popularName: { fontSize: 12, fontWeight: "800", color: "#1b2b3a", flex: 1 },
+  popularPrice: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: "#F59E0B",
+    marginTop: 2,
+  },
+  popularAddBtn: {
+    marginTop: 8,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#E07B3A",
+  },
+  popularAddBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
+
+  bestSellersWrap: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    gap: 10,
+  },
+  bestSellerCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+    overflow: "hidden",
+  },
+  bestSellerMain: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  bestSellerImgWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    overflow: "hidden",
+    backgroundColor: "#FFF3E6",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+  },
+  bestSellerImg: { width: "100%", height: "100%" },
+  bestSellerInfo: { flex: 1, minWidth: 0, gap: 4 },
+  bestSellerName: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#1b2b3a",
+    lineHeight: 20,
+  },
+  bestSellerPrice: { fontSize: 13, fontWeight: "800", color: "#9A8878" },
+  bestSellerAddBtn: {
+    paddingHorizontal: 22,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#E0D0BC",
+  },
+  bestSellerAddText: { fontSize: 13, fontWeight: "800", color: "#1b2b3a" },
+  bestSellerPanel: {
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#F5EDDF",
+  },
+  bestSellerPanelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingTop: 10,
+  },
+  bestSellerPanelRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: "#F5EDDF",
+    marginTop: 10,
+  },
+  bestSellerPanelPortion: { fontSize: 12, fontWeight: "900", color: "#1b2b3a" },
+  bestSellerPanelPrice: {
+    marginTop: 2,
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#9A8878",
+  },
+  bestSellerQty: { flexDirection: "row", alignItems: "center", gap: 10 },
+  bestSellerQtyBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFF3E6",
+    borderWidth: 1,
+    borderColor: "#F0E6D8",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bestSellerQtyText: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#E07B3A",
+    marginTop: -1,
+  },
+  bestSellerQtyVal: {
+    minWidth: 18,
+    textAlign: "center",
+    fontSize: 14,
+    fontWeight: "900",
+    color: "#1b2b3a",
+  },
+  bestSellerPanelAddBtn: {
+    marginTop: 12,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#E07B3A",
+  },
+  bestSellerPanelAddText: { color: "#FFFFFF", fontWeight: "900", fontSize: 13 },
+});

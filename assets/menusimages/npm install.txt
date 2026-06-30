@@ -1,0 +1,15 @@
+npm install
+npx expo start --clear
+
+http://localhost:4000/admin/ admin
+
+npm run server
+
+
+maris stella login   - https://mscobacolombo.com/wp-login.php
+
+footer eke menu eka clci kalma ena sreen eke item add click kalm yatin enwa ok
+
+admin dashboard eke recent orders one na all orders eke me ookoma pewane recent orders thena today orders tika withrak penna danna.
+
+mobile mockups 4ta adlawa wena wenam project eke details edita images add karanna edit karanna puluwan enna admin panele eka hadanna.

@@ -1,0 +1,1220 @@
+1. BREAKFAST
+
+1.1. Breads
+
+1.1.1. Plain Naan - 250rs
+short description - Soft buttery naan.
+description - Soft traditional naan baked fresh in clay oven with rich butter flavor and authentic Indian taste.
+
+half - 150lkr
+full - 250lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Garlic Butter - 80lkr
+3. Chicken Curry - 350lkr
+
+
+1.1.2. Garlic Naan - 300rs
+short description - Garlic butter naan.
+description - Garlic flavored naan topped with melted butter and fresh herbs.
+
+half - 180lkr
+full - 300lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Extra Garlic - 50lkr
+3. Chicken Curry - 350lkr
+
+
+1.1.3. Butter Naan - 350rs
+short description - Rich butter naan.
+description - Fresh naan coated with creamy butter and served hot from the oven.
+
+half - 200lkr
+full - 350lkr
+
+select extra addons
+1. Cheese - 120lkr
+2. Garlic Butter - 80lkr
+
+
+1.1.4. Cheese Naan - 450rs
+short description - Cheesy naan delight Cheesy naan delight Cheesy naan delight Cheesy naan delight.
+description - Soft naan stuffed with melted cheese and baked until golden brown Soft naan stuffed with melted cheese and baked until golden brown.
+
+half - 250lkr
+full - 450lkr
+
+select extra addons
+1. Extra Cheese - 150lkr
+2. Chicken Curry - 350lkr
+
+
+1.2. Parata
+
+1.2.1. Plain Parata - 100rs
+short description - Crispy soft parata.
+description - Traditional layered parata cooked fresh with crispy golden texture.
+
+half - 100lkr
+full - 180lkr
+
+select extra addons
+1. Egg - 90lkr
+2. Extra Sauce - 60lkr
+
+
+1.2.2. Onion Parata - 200rs
+short description - Spicy onion stuffed parata.
+description - Crispy layered parata filled with spicy onion mix and homemade masala flavors.
+
+half - 200lkr
+full - 500lkr
+
+select extra addons
+1. Cheese - 120lkr
+2. Chicken Curry - 350lkr
+3. Egg - 90lkr
+4. Extra Sauce - 60lkr
+
+
+1.2.3. Egg Parata - 250rs
+short description - Egg layered parata.
+description - Delicious parata stuffed with seasoned egg mixture and spices.
+
+half - 150lkr
+full - 250lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Chicken Curry - 350lkr
+
+
+1.2.4. Garlic Parata - 250rs
+short description - Garlic flavored parata.
+description - Crispy parata infused with garlic butter and fresh herbs.
+
+half - 150lkr
+full - 250lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Extra Garlic - 50lkr
+
+
+1.2.5. Cheese Parata - 350rs
+short description - Melted cheese parata.
+description - Soft layered parata stuffed generously with creamy cheese.
+
+half - 220lkr
+full - 350lkr
+
+select extra addons
+1. Extra Cheese - 120lkr
+2. Chicken Curry - 350lkr
+
+
+1.3. Thosei
+
+1.3.1. Plain Thosai - 250rs
+short description - Classic crispy thosai.
+description - South Indian crispy thosai served fresh with chutney and sambol.
+
+half - 150lkr
+full - 250lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Egg - 90lkr
+
+
+1.3.2. Masala Thosei - 600rs
+short description - Spicy masala thosai.
+description - Crispy thosai filled with spicy potato masala and traditional flavors.
+
+half - 350lkr
+full - 600lkr
+
+select extra addons
+1. Cheese - 120lkr
+2. Chicken Curry - 350lkr
+
+
+1.3.3. Egg Thosei - 450rs
+short description - Egg crispy thosai.
+description - Crispy South Indian thosai topped with seasoned egg mixture.
+
+half - 250lkr
+full - 450lkr
+
+select extra addons
+1. Cheese - 100lkr
+2. Extra Egg - 120lkr
+
+
+1.4. Rice (Keeri)
+
+1.4.1. Plain Rice - 400rs
+short description - Steamed white rice.
+description - Soft steamed keeri samba rice served hot and fluffy.
+
+half - 250lkr
+full - 400lkr
+
+select extra addons
+1. Chicken Curry - 350lkr
+2. Fish Curry - 400lkr
+
+
+1.4.2. Ghee Rice - 600rs
+short description - Aromatic ghee rice.
+description - Fragrant rice cooked with ghee, spices, and roasted onions.
+
+half - 350lkr
+full - 600lkr
+
+select extra addons
+1. Chicken Curry - 350lkr
+2. Fish Curry - 400lkr
+3. Boiled Egg - 100lkr
+
+
+
+2. MAIN MEALS
+
+2.1. Biriyani
+
+2.1.1. Egg Biriyani - 1400rs
+short description - Authentic egg biriyani.
+description - Fragrant basmati rice cooked with spicy egg curry and traditional biriyani spices.
+
+half - 900lkr
+full - 1400lkr
+
+select extra addons
+1. Boiled Egg - 120lkr
+2. Extra Gravy - 100lkr
+
+
+2.1.2. Chicken Biriyani - 2200rs
+short description - Spicy chicken biriyani.
+description - Premium chicken biriyani prepared with aromatic basmati rice and chef special spices.
+
+half - 1400lkr
+full - 2200lkr
+
+select extra addons
+1. Chicken Piece - 350lkr
+2. Extra Gravy - 120lkr
+3. Cheese - 150lkr
+
+
+2.1.3. Prawn Biriyani - 2600rs
+short description - Lagoon prawn biriyani.
+description - Flavorful biriyani loaded with fresh lagoon prawns and rich spices.
+
+half - 1600lkr
+full - 2600lkr
+
+select extra addons
+1. Extra Prawns - 600lkr
+2. Extra Gravy - 120lkr
+
+
+2.1.4. Veg Biriyani - 1800rs
+short description - Fresh vegetable biriyani.
+description - Mixed vegetable biriyani cooked with aromatic herbs and basmati rice.
+
+half - 1000lkr
+full - 1800lkr
+
+select extra addons
+1. Cheese - 120lkr
+2. Extra Raita - 80lkr
+
+
+2.1.5. Boti Biriyani - 2600rs
+short description - Rich boti biriyani.
+description - Spicy boti biriyani prepared with tender meat pieces and flavorful rice.
+
+half - 1600lkr
+full - 2600lkr
+
+select extra addons
+1. Extra Meat - 500lkr
+2. Extra Sauce - 100lkr
+
+2.2. Fish
+
+2.2.1. Fish Ambulthiyal - 2800rs
+short description - Traditional sour fish curry.
+description - Authentic Sri Lankan fish ambulthiyal prepared with goraka and island spices.
+
+half - 1600lkr
+full - 2800lkr
+
+select extra addons
+1. Extra Fish Piece - 450lkr
+2. Rice - 250lkr
+
+
+2.2.2. Grilled Red Mullet / Seer - 3700rs
+short description - Fresh grilled seer fish.
+description - Fresh seer fish grilled perfectly with herbs, butter, and lemon seasoning.
+
+half - 2200lkr
+full - 3700lkr
+
+select extra addons
+1. Garlic Butter - 120lkr
+2. Fries - 250lkr
+3. Salad - 180lkr
+
+
+2.2.3. Fish Florentine - 3700rs
+short description - Creamy fish florentine.
+description - Tender fish fillet cooked in creamy spinach florentine sauce.
+
+half - 2200lkr
+full - 3700lkr
+
+select extra addons
+1. Cheese Sauce - 150lkr
+2. Garlic Bread - 180lkr
+
+
+2.2.4. Steamed or Grilled Whole Fish - 4700rs
+short description - Whole fresh fish platter.
+description - Fresh whole fish steamed or grilled with chef special herbs and spices.
+
+half - 2800lkr
+full - 4700lkr
+
+select extra addons
+1. Garlic Sauce - 150lkr
+2. Extra Salad - 200lkr
+3. Rice - 250lkr
+
+
+2.2.5. Thai Lime & Garlic Fish - 3600rs
+short description - Thai garlic fish.
+description - Thai style fish cooked with lime juice, garlic, and spicy herbs.
+
+half - 2100lkr
+full - 3600lkr
+
+select extra addons
+1. Cheese Sauce - 150lkr
+2. Fried Rice - 350lkr
+
+
+2.2.6. Sweet & Sour Fish - 2800rs
+short description - Crispy sweet sour fish.
+description - Crispy fish tossed in sweet and sour Asian style sauce.
+
+half - 1600lkr
+full - 2800lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Extra Sauce - 100lkr
+
+
+
+2.3. Calamari
+
+2.3.1. Sautered Calamari - 3800rs
+short description - Butter garlic calamari.
+description - Fresh calamari sauteed with garlic butter and herbs.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Cheese Sauce - 150lkr
+2. Fries - 250lkr
+
+
+2.3.2. Chillie Calamari - 3800rs
+short description - Spicy chilli calamari.
+description - Crispy calamari cooked with spicy chilli garlic sauce.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Extra Sauce - 100lkr
+
+
+
+2.4. Prawns
+
+2.4.1. Meegamu Kalapu Isso Thelata - 2900rs
+short description - Traditional lagoon prawns.
+description - Authentic Negombo lagoon prawns cooked in spicy Sri Lankan style.
+
+half - 1700lkr
+full - 2900lkr
+
+select extra addons
+1. Rice - 250lkr
+2. Extra Sauce - 100lkr
+
+
+2.4.2. Garlic Medium Prawns - 3800rs
+short description - Garlic butter prawns.
+description - Medium sized prawns cooked with rich garlic butter sauce.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Fries - 250lkr
+2. Cheese Sauce - 150lkr
+
+
+2.4.3. Garlic Large Prawns - 4800rs
+short description - Jumbo garlic prawns.
+description - Large juicy prawns grilled with garlic herbs and butter glaze.
+
+half - 2900lkr
+full - 4800lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Extra Prawns - 600lkr
+
+
+2.4.4. Prawn Crumped - 4200rs
+short description - Crispy crumbed prawns.
+description - Golden fried crumbed prawns served with creamy dip sauce.
+
+half - 2500lkr
+full - 4200lkr
+
+select extra addons
+1. Fries - 250lkr
+2. Cheese Sauce - 150lkr
+
+
+2.4.5. Lagoon Fresh Large Prawns - 5400rs
+short description - Fresh lagoon prawns.
+description - Premium large lagoon prawns grilled or steamed to perfection.
+
+half - 3200lkr
+full - 5400lkr
+
+select extra addons
+1. Garlic Butter - 150lkr
+2. Rice - 250lkr
+
+
+2.4.6. Lagoon Fresh Prawns - 6500rs
+short description - Premium seafood platter.
+description - Signature lagoon prawn dish prepared with fresh seafood seasoning.
+
+half - 3900lkr
+full - 6500lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Extra Prawns - 700lkr
+
+
+
+3. KOTTU
+
+3.1. Ice Cream Kottu
+
+3.1.1. Fruits - 950rs
+short description - Fruity ice cream kottu.
+description - Sweet ice cream kottu mixed with fresh fruits and creamy flavors.
+
+select extra addons
+1. Extra Ice Cream - 120lkr
+2. Chocolate Syrup - 80lkr
+
+
+3.1.2. Cookies - 950rs
+short description - Crunchy cookie kottu.
+description - Ice cream kottu blended with crunchy cookie pieces and chocolate flavor.
+
+select extra addons
+1. Oreo Crumbs - 90lkr
+2. Extra Chocolate - 100lkr
+
+
+3.1.3. Peanut - 950rs
+short description - Peanut crunch kottu.
+description - Delicious sweet kottu mixed with roasted peanuts and ice cream.
+
+select extra addons
+1. Chocolate Syrup - 80lkr
+2. Extra Peanut - 70lkr
+
+
+3.1.4. Cardamom - 950rs
+short description - Cardamom sweet kottu.
+description - Creamy ice cream kottu flavored with aromatic cardamom spice.
+
+select extra addons
+1. Vanilla Ice Cream - 120lkr
+2. Cashew - 100lkr
+
+
+3.1.5. Chocolate - 950rs
+short description - Chocolate ice cream kottu.
+description - Rich chocolate flavored ice cream kottu topped with creamy sauce.
+
+select extra addons
+1. Oreo Crumbs - 90lkr
+2. Extra Chocolate - 120lkr
+
+
+3.1.6. Cheese - 950rs
+short description - Creamy cheese kottu.
+description - Unique dessert kottu blended with creamy cheese and sweet flavors.
+
+select extra addons
+1. Chocolate Syrup - 80lkr
+2. Extra Cheese - 120lkr
+
+4. DRINKS
+
+4.1. Milk Shakes
+
+4.1.1. Vanilla - 500rs
+short description - Creamy vanilla shake.
+description - Smooth chilled vanilla milkshake blended with fresh milk and creamy ice cream.
+
+select extra addons
+1. Ice Cream Scoop - 120lkr
+2. Chocolate Syrup - 90lkr
+3. Whipped Cream - 100lkr
+
+
+4.1.2. Chocolate - 500rs
+short description - Rich chocolate shake.
+description - Thick chocolate milkshake topped with chocolate sauce and creamy texture.
+
+select extra addons
+1. Oreo Crumbs - 80lkr
+2. Ice Cream Scoop - 120lkr
+3. Extra Chocolate - 100lkr
+
+
+4.1.3. Strawberry - 550rs
+short description - Fresh strawberry shake.
+description - Refreshing strawberry milkshake blended with fresh strawberries and ice cream.
+
+select extra addons
+1. Strawberry Syrup - 90lkr
+2. Whipped Cream - 100lkr
+
+
+4.1.4. Caramel - 550rs
+short description - Sweet caramel shake.
+description - Creamy caramel flavored milkshake topped with rich caramel drizzle.
+
+select extra addons
+1. Caramel Sauce - 90lkr
+2. Ice Cream Scoop - 120lkr
+
+
+4.1.5. Banana - 500rs
+short description - Fresh banana shake.
+description - Smooth banana milkshake prepared with ripe bananas and chilled milk.
+
+select extra addons
+1. Honey - 70lkr
+2. Vanilla Ice Cream - 120lkr
+
+
+4.1.6. Mango - 500rs
+short description - Tropical mango shake.
+description - Delicious mango milkshake blended with tropical mango pulp and creamy milk.
+
+select extra addons
+1. Mango Syrup - 90lkr
+2. Ice Cream Scoop - 120lkr
+
+
+
+4.2. Lassi
+
+4.2.1. Plain Lassi - 500rs
+short description - Traditional yogurt drink.
+description - Cool and refreshing traditional yogurt based lassi drink.
+
+select extra addons
+1. Ice Cream Scoop - 120lkr
+2. Honey - 70lkr
+
+
+4.2.2. Mango Lassi - 550rs
+short description - Sweet mango lassi.
+description - Creamy yogurt drink blended with fresh mango pulp.
+
+select extra addons
+1. Mango Syrup - 90lkr
+2. Ice Cream Scoop - 120lkr
+
+
+4.2.3. Passion Lassi - 550rs
+short description - Passion fruit lassi.
+description - Refreshing yogurt drink mixed with tropical passion fruit flavor.
+
+select extra addons
+1. Honey - 70lkr
+2. Ice Cream Scoop - 120lkr
+
+
+
+4.3. Faluda
+
+4.3.1. Plain Faluda - 350rs
+short description - Classic faluda dessert.
+description - Sweet chilled faluda drink with jelly, milk, and basil seeds.
+
+select extra addons
+1. Ice Cream Scoop - 120lkr
+2. Extra Jelly - 70lkr
+
+
+4.3.2. Faluda with Ice Cream - 500rs
+short description - Creamy faluda delight.
+description - Delicious faluda topped with creamy vanilla ice cream.
+
+select extra addons
+1. Extra Ice Cream - 120lkr
+2. Chocolate Syrup - 90lkr
+
+
+
+4.4. Mojito
+
+4.4.1. Lime - 850rs
+short description - Fresh lime mojito.
+description - Refreshing lime mojito mixed with mint leaves and soda.
+
+select extra addons
+1. Extra Mint - 50lkr
+2. Lemon Slice - 40lkr
+
+
+4.4.2. Carrot & Ginger - 850rs
+short description - Healthy mojito mix.
+description - Fresh carrot and ginger mojito with a refreshing herbal taste.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+4.4.3. Manderine - 850rs
+short description - Citrus mojito cooler.
+description - Chilled mandarine mojito with citrus flavor and fresh mint.
+
+select extra addons
+1. Extra Mint - 50lkr
+2. Orange Slice - 50lkr
+
+
+4.4.4. Watermelon - 850rs
+short description - Watermelon mojito blast.
+description - Fresh watermelon mojito blended with mint and crushed ice.
+
+select extra addons
+1. Lemon Slice - 40lkr
+2. Ice Cream Scoop - 120lkr
+
+
+4.4.5. Black Mojito - 750rs
+short description - Dark mojito special.
+description - Signature black mojito prepared with dark syrup and soda mix.
+
+select extra addons
+1. Extra Mint - 50lkr
+2. Lemon Slice - 40lkr
+
+
+4.4.6. Mango Mojito - 750rs
+short description - Mango mint mojito.
+description - Tropical mango mojito blended with mint and refreshing soda.
+
+select extra addons
+1. Mango Syrup - 90lkr
+2. Ice Cream Scoop - 120lkr
+
+
+4.4.7. Passion Fruit Mojito - 850rs
+short description - Passion mojito cooler.
+description - Refreshing passion fruit mojito with citrus and mint flavor.
+
+select extra addons
+1. Lemon Slice - 40lkr
+2. Extra Mint - 50lkr
+
+
+4.4.8. Blue Wave Mojito - 900rs
+short description - Signature blue mojito.
+description - Premium blue wave mojito with sparkling soda and tropical flavor.
+
+select extra addons
+1. Lemon Slice - 40lkr
+2. Ice Cream Scoop - 120lkr
+
+5. TEA & COFFEE
+
+5.1. Hot Coffee
+
+5.1.1. Espresso - 400rs
+short description - Strong espresso coffee.
+description - Rich and bold espresso shot prepared with premium coffee beans.
+
+select extra addons
+1. Extra Shot - 120lkr
+2. Whipped Cream - 80lkr
+
+
+5.1.2. Cappuccino - 500rs
+short description - Creamy cappuccino coffee.
+description - Smooth cappuccino topped with rich milk foam and cocoa powder.
+
+select extra addons
+1. Extra Foam - 70lkr
+2. Chocolate Syrup - 90lkr
+
+
+5.1.3. Cafe Latte - 500rs
+short description - Smooth latte coffee.
+description - Creamy cafe latte blended with steamed milk and espresso.
+
+select extra addons
+1. Vanilla Syrup - 90lkr
+2. Caramel Syrup - 90lkr
+
+
+5.1.4. Hot Chocolate - 400rs
+short description - Warm chocolate drink.
+description - Rich hot chocolate drink topped with creamy chocolate flavor.
+
+select extra addons
+1. Marshmallow - 80lkr
+2. Whipped Cream - 80lkr
+
+
+5.1.5. Americano - 400rs
+short description - Classic americano coffee.
+description - Fresh brewed americano coffee with bold and smooth taste.
+
+select extra addons
+1. Extra Shot - 120lkr
+2. Milk - 60lkr
+
+
+5.1.6. Cafe Mocha - 400rs
+short description - Chocolate mocha coffee.
+description - Delicious mocha coffee blended with chocolate and milk.
+
+select extra addons
+1. Chocolate Syrup - 90lkr
+2. Whipped Cream - 80lkr
+
+
+5.1.7. Mug of Nescafe - 500rs
+short description - Hot nescafe mug.
+description - Freshly prepared hot Nescafe served in a large mug.
+
+select extra addons
+1. Milk - 60lkr
+2. Sugar Syrup - 40lkr
+
+
+5.1.8. Mug of Hot Milo - 550rs
+short description - Creamy hot milo.
+description - Warm creamy Milo drink perfect for chocolate lovers.
+
+select extra addons
+1. Marshmallow - 80lkr
+2. Whipped Cream - 80lkr
+
+
+
+5.2. Cold Coffee
+
+5.2.1. Iced Milo - 600rs
+short description - Chilled milo drink.
+description - Refreshing iced Milo blended with milk and ice cream.
+
+select extra addons
+1. Ice Cream Scoop - 120lkr
+2. Chocolate Syrup - 90lkr
+
+
+5.2.2. Iced Coffee - 400rs
+short description - Cold coffee refreshment.
+description - Smooth iced coffee served chilled with creamy flavor.
+
+select extra addons
+1. Vanilla Syrup - 90lkr
+2. Extra Ice Cream - 120lkr
+
+
+5.2.3. Iced Coffee with Ice Cream - 500rs
+short description - Iced coffee delight.
+description - Chilled coffee topped with creamy vanilla ice cream.
+
+select extra addons
+1. Chocolate Syrup - 90lkr
+2. Whipped Cream - 80lkr
+
+
+
+5.3. Tea
+
+5.3.1. Black Tea - 200rs
+short description - Traditional black tea.
+description - Freshly brewed Ceylon black tea with rich aroma and flavor.
+
+select extra addons
+1. Lemon Slice - 40lkr
+2. Honey - 70lkr
+
+
+5.3.2. Milk Tea - 400rs
+short description - Creamy milk tea.
+description - Smooth milk tea prepared with fresh milk and premium tea leaves.
+
+select extra addons
+1. Extra Milk - 60lkr
+2. Honey - 70lkr
+
+
+5.3.3. Cardamom Tea - 400rs
+short description - Spiced cardamom tea.
+description - Aromatic tea infused with cardamom and traditional spices.
+
+select extra addons
+1. Honey - 70lkr
+2. Extra Cardamom - 50lkr
+
+
+5.3.4. Green Tea - 350rs
+short description - Healthy green tea.
+description - Refreshing green tea packed with antioxidants and herbal flavor.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+5.3.5. Cinnamon Tea - 350rs
+short description - Cinnamon herbal tea.
+description - Warm herbal tea infused with natural cinnamon flavor.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+5.3.6. Lemon Tea - 350rs
+short description - Fresh lemon tea.
+description - Refreshing hot tea blended with natural lemon juice.
+
+select extra addons
+1. Honey - 70lkr
+2. Extra Lemon - 40lkr
+
+
+5.3.7. Ginger Tea - 350rs
+short description - Herbal ginger tea.
+description - Traditional ginger tea with warming herbal taste.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+5.3.8. Mint Tea - 350rs
+short description - Fresh mint tea.
+description - Refreshing herbal mint tea with cooling flavor.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+5.3.9. Strawberry Tea - 350rs
+short description - Strawberry flavored tea.
+description - Sweet strawberry infused tea with fruity aroma.
+
+select extra addons
+1. Honey - 70lkr
+2. Extra Strawberry Syrup - 90lkr
+
+
+5.3.10. Herbal Tea - 350rs
+short description - Relaxing herbal tea.
+description - Healthy herbal tea blend prepared with natural ingredients.
+
+select extra addons
+1. Honey - 70lkr
+2. Lemon Slice - 40lkr
+
+
+5.3.11. Ice Tea - 500rs
+short description - Chilled iced tea.
+description - Refreshing iced tea served cold with fruity flavor.
+
+select extra addons
+1. Lemon Slice - 40lkr
+2. Mint Leaves - 50lkr
+
+
+5.3.12. Chai Masala Tea - 400rs
+short description - Indian masala chai.
+description - Traditional Indian chai brewed with aromatic spices and milk.
+
+select extra addons
+1. Honey - 70lkr
+2. Extra Masala - 50lkr
+
+6. ICE CREAM
+
+6.1. Classic Ice Creams
+
+6.1.1. Vanilla - 400rs
+short description - Classic vanilla scoop.
+description - Smooth and creamy vanilla ice cream made with rich milk and vanilla flavor.
+
+select extra addons
+1. Chocolate Syrup - 90lkr
+2. Nuts - 100lkr
+
+
+6.1.2. Chocolate - 400rs
+short description - Rich chocolate ice cream.
+description - Creamy chocolate ice cream blended with premium cocoa flavor.
+
+select extra addons
+1. Oreo Crumbs - 80lkr
+2. Chocolate Syrup - 90lkr
+
+
+6.1.3. Fruit & Nut - 500rs
+short description - Fruity nut delight.
+description - Delicious ice cream loaded with fresh fruits and crunchy nuts.
+
+select extra addons
+1. Extra Nuts - 100lkr
+2. Honey - 70lkr
+
+
+6.1.4. Cookie & Cream - 700rs
+short description - Cookie cream special.
+description - Rich cookies and cream ice cream with crunchy cookie pieces.
+
+select extra addons
+1. Oreo Crumbs - 80lkr
+2. Extra Chocolate - 100lkr
+
+
+6.1.5. Mango Fusion - 550rs
+short description - Tropical mango dessert.
+description - Creamy mango flavored ice cream blended with tropical fruit flavor.
+
+select extra addons
+1. Mango Syrup - 90lkr
+2. Ice Cream Scoop - 120lkr
+
+
+6.1.6. Strawberry Sundae - 600rs
+short description - Strawberry sundae treat.
+description - Sweet strawberry sundae topped with fresh strawberry sauce.
+
+select extra addons
+1. Whipped Cream - 80lkr
+2. Extra Strawberry Syrup - 90lkr
+
+
+
+6.2. Signature Specials
+
+6.2.1. Little Rainbow - 500rs
+short description - Colorful rainbow dessert.
+description - Fun rainbow flavored ice cream perfect for kids and dessert lovers.
+
+select extra addons
+1. Sprinkles - 60lkr
+2. Chocolate Syrup - 90lkr
+
+
+6.2.2. Double Delight - 550rs
+short description - Double flavor ice cream.
+description - Creamy double flavored ice cream with rich toppings and sauce.
+
+select extra addons
+1. Extra Ice Cream Scoop - 120lkr
+2. Nuts - 100lkr
+
+
+6.2.3. Golden Rush - 500rs
+short description - Golden sweet dessert.
+description - Premium golden caramel ice cream topped with crunchy toppings.
+
+select extra addons
+1. Caramel Syrup - 90lkr
+2. Nuts - 100lkr
+
+
+6.2.4. The Frozen Affairs - 600rs
+short description - Premium frozen dessert.
+description - Signature frozen dessert served with rich creamy flavors and toppings.
+
+select extra addons
+1. Extra Ice Cream Scoop - 120lkr
+2. Chocolate Syrup - 90lkr
+
+
+6.2.5. Choco Blish - 550rs
+short description - Chocolate lovers treat.
+description - Rich chocolate ice cream topped with creamy chocolate sauce.
+
+select extra addons
+1. Oreo Crumbs - 80lkr
+2. Extra Chocolate - 100lkr
+
+
+6.2.6. Kiddo Special - 700rs
+short description - Kids favorite dessert.
+description - Fun colorful ice cream dessert loaded with sweet toppings for kids.
+
+select extra addons
+1. Sprinkles - 60lkr
+2. Chocolate Syrup - 90lkr
+
+
+6.2.7. Mega Earthquake - 1350rs
+short description - Giant ice cream platter.
+description - Huge signature dessert loaded with multiple scoops, sauces, and toppings.
+
+select extra addons
+1. Extra Scoop - 120lkr
+2. Nuts - 100lkr
+3. Brownie - 150lkr
+
+
+6.2.8. The Rock - 900rs
+short description - Premium ice cream tower.
+description - Rich layered ice cream dessert with crunchy toppings and sauce.
+
+select extra addons
+1. Extra Chocolate - 100lkr
+2. Whipped Cream - 80lkr
+
+
+6.2.9. Nutty Delight - 700rs
+short description - Crunchy nut dessert.
+description - Creamy ice cream topped generously with roasted nuts and caramel.
+
+select extra addons
+1. Extra Nuts - 100lkr
+2. Chocolate Syrup - 90lkr
+
+
+6.2.10. Berry Bomb - 600rs
+short description - Berry flavor explosion.
+description - Refreshing berry flavored ice cream dessert with fruit toppings.
+
+select extra addons
+1. Strawberry Syrup - 90lkr
+2. Whipped Cream - 80lkr
+
+
+
+7. DESSERTS
+
+7.1. Traditional Desserts
+
+7.1.1. Watalappan - 400rs
+short description - Traditional Sri Lankan dessert.
+description - Authentic Sri Lankan watalappan prepared with jaggery, coconut milk, and spices.
+
+select extra addons
+1. Ice Cream Scoop - 120lkr
+2. Cashew Nuts - 100lkr
+
+
+7.1.2. Cream Caramel - 400rs
+short description - Smooth caramel pudding.
+description - Soft creamy caramel pudding topped with rich caramel sauce.
+
+select extra addons
+1. Whipped Cream - 80lkr
+2. Chocolate Syrup - 90lkr
+
+
+7.1.3. Sago Delight - 400rs
+short description - Sweet sago dessert.
+description - Creamy sago dessert mixed with milk and tropical flavors.
+
+select extra addons
+1. Honey - 70lkr
+2. Ice Cream Scoop - 120lkr
+
+
+
+7.2. Fruit Desserts
+
+7.2.1. Fruit Salad - 400rs
+short description - Fresh fruit mix.
+description - Healthy fresh fruit salad prepared with seasonal fruits.
+
+select extra addons
+1. Honey - 70lkr
+2. Ice Cream Scoop - 120lkr
+
+
+7.2.2. Fruit Salad + Ice Cream - 500rs
+short description - Fruit dessert combo.
+description - Fresh fruit salad served with creamy vanilla ice cream.
+
+select extra addons
+1. Extra Ice Cream - 120lkr
+2. Chocolate Syrup - 90lkr
+
+
+7.2.3. Fresh Fruit Plate - 550rs
+short description - Seasonal fruit platter.
+description - Assorted fresh fruit platter beautifully arranged and chilled.
+
+select extra addons
+1. Honey - 70lkr
+2. Ice Cream Scoop - 120lkr
+
+
+7.2.4. Fried Banana with Ice Cream - 650rs
+short description - Fried banana dessert.
+description - Golden fried banana served hot with creamy vanilla ice cream.
+
+select extra addons
+1. Chocolate Syrup - 90lkr
+2. Extra Ice Cream Scoop - 120lkr
+
+
+8. SEAFOOD SPECIALS
+
+8.1. Fish Specials
+
+8.1.1. Fish Ambulthiyal - 2800rs
+short description - Traditional sour fish curry.
+description - Authentic Sri Lankan fish ambulthiyal prepared with goraka and island spices.
+
+half - 1600lkr
+full - 2800lkr
+
+select extra addons
+1. Extra Fish Piece - 450lkr
+2. Rice - 250lkr
+
+
+8.1.2. Thai Lime & Garlic Fish - 3600rs
+short description - Thai garlic fish.
+description - Thai style fish cooked with lime juice, garlic, and spicy herbs.
+
+half - 2100lkr
+full - 3600lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Cheese Sauce - 150lkr
+3. Garlic Butter - 120lkr
+
+
+8.1.3. Sweet & Sour Fish - 2800rs
+short description - Crispy sweet sour fish.
+description - Crispy fish tossed in sweet and sour Asian style sauce.
+
+half - 1600lkr
+full - 2800lkr
+
+select extra addons
+1. Extra Sauce - 100lkr
+2. Fried Rice - 350lkr
+
+
+
+8.2. Calamari Specials
+
+8.2.1. Sautered Calamari - 3800rs
+short description - Butter garlic calamari.
+description - Fresh calamari sauteed with garlic butter and herbs.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Fries - 250lkr
+2. Cheese Sauce - 150lkr
+3. Garlic Butter - 120lkr
+
+
+8.2.2. Chillie Calamari - 3800rs
+short description - Spicy chilli calamari.
+description - Crispy calamari cooked with spicy chilli garlic sauce.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Fried Rice - 350lkr
+2. Extra Sauce - 100lkr
+3. Cheese Sauce - 150lkr
+
+
+
+8.3. Prawn Specials
+
+8.3.1. Garlic Medium Prawns - 3800rs
+short description - Garlic butter prawns.
+description - Medium sized prawns cooked with rich garlic butter sauce.
+
+half - 2200lkr
+full - 3800lkr
+
+select extra addons
+1. Fries - 250lkr
+2. Cheese Sauce - 150lkr
+3. Rice - 250lkr
+
+
+8.3.2. Garlic Large Prawns - 4800rs
+short description - Jumbo garlic prawns.
+description - Large juicy prawns grilled with garlic herbs and butter glaze.
+
+half - 2900lkr
+full - 4800lkr
+
+select extra addons
+1. Extra Prawns - 600lkr
+2. Fried Rice - 350lkr
+3. Garlic Butter - 120lkr
+
+
+8.3.3. Lagoon Fresh Prawns - 6500rs
+short description - Premium seafood platter.
+description - Signature lagoon prawn dish prepared with fresh seafood seasoning.
+
+half - 3900lkr
+full - 6500lkr
+
+select extra addons
+1. Extra Prawns - 700lkr
+2. Fried Rice - 350lkr
+3. Cheese Sauce - 150lkr
+4. Garlic Butter - 120lkr
+

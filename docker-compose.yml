@@ -1,0 +1,48 @@
+version: '3.8'
+services:
+  
+  # Backend API
+  api:
+    build: ./backend
+    ports: ["4000:4000"]
+    environment:
+      DATABASE_URL: mysql://isurueats:password@db:3306/isuruEats
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-your_secret_key}
+      FCM_SERVER_KEY: ${FCM_SERVER_KEY:-your_firebase_key}
+      SMTP_HOST: smtp.gmail.com
+      SMTP_USER: noreply@isuruEats.lk
+      ADMIN_DASHBOARD_URL: https://admin.isuruEats.lk
+      SUPER_ADMIN_DASHBOARD_URL: https://super.isuruEats.lk
+    depends_on: [db, redis]
+  
+  # MySQL
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: isuruEats
+      MYSQL_USER: isurueats
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports: ["3306:3306"]
+    volumes: ["./data/mysql:/var/lib/mysql"]
+  
+  # Redis (Socket.IO adapter + caching)
+  redis:
+    image: redis:7
+    volumes: ["./data/redis:/data"]
+  
+  # Restaurant Admin Panel
+  restaurant-admin:
+    build: ./restaurant-admin
+    ports: ["3001:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: https://api.isuruEats.lk
+  
+  # Super Admin Panel
+  super-admin:
+    build: ./super-admin
+    ports: ["3002:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: https://api.isuruEats.lk

@@ -31,7 +31,18 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+backend/.env
+
+# local logs
+*.log
+
+# local tooling / memory
+.claude/
+.codex/
+.dbg/
 
 # typescript
 *.tsbuildinfo

@@ -51,3 +51,39 @@ export const Fonts = Platform.select({
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
+
+export const C = {
+  bg: "#FFF8F0",
+  card: "#FFFFFF",
+  cardBorder: "#F0E6D8",
+  surface: "#FFF3E6",
+  primary: "#1b2b3a",
+  accent: "#C8832A",
+  gold: "#D4901E",
+  goldLight: "#F5C842",
+  text: "#1b2b3a",
+  textSub: "#6B5B45",
+  textFaint: "#B8A898",
+  border: "#EDE0CE",
+  delivery: "#D4901E",
+  dinein: "#2A8A68",
+  takeaway: "#B5463A",
+} as const;
+
+export const ORDER_TYPE_THEME = {
+  delivery: {
+    color: "#D4901E",
+    light: "#FFF3D6",
+    gradient: ["#F5B03A", "#D4901E"],
+  },
+  dinein: {
+    color: "#2A8A68",
+    light: "#E8F7EF",
+    gradient: ["#33A67E", "#2A8A68"],
+  },
+  takeaway: {
+    color: "#B5463A",
+    light: "#FDEBE8",
+    gradient: ["#C95C51", "#B5463A"],
+  },
+} as const;

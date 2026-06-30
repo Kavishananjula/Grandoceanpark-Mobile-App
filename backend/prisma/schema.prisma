@@ -1,0 +1,563 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ══════════════════════════════════════
+// SUPER ADMINS
+// ══════════════════════════════════════
+model SuperAdmin {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String    @default("super_admin")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLogin    DateTime? @map("last_login")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  restaurants Restaurant[]
+
+  @@map("super_admins")
+}
+
+// ══════════════════════════════════════
+// RESTAURANTS
+// ══════════════════════════════════════
+model Restaurant {
+  id          String  @id @default(uuid())
+  name        String
+  slug        String  @unique
+  description String?
+  logo        String?
+  coverImage  String? @map("cover_image")
+  phone       String
+  email       String?
+  address     String
+  city        String?
+  latitude    Decimal? @db.Decimal(10, 8)
+  longitude   Decimal? @db.Decimal(11, 8)
+
+  openingTime String  @default("08:00") @map("opening_time")
+  closingTime String  @default("22:00") @map("closing_time")
+  isOpen      Boolean @default(true) @map("is_open")
+  isActive    Boolean @default(true) @map("is_active")
+
+  commissionRate       Decimal @default(10.00) @map("commission_rate") @db.Decimal(5, 2)
+  serviceChargePercent Decimal @default(5.00)  @map("service_charge_percent") @db.Decimal(5, 2)
+  deliveryFee          Decimal @default(150.00) @map("delivery_fee") @db.Decimal(10, 2)
+  minOrderAmount       Decimal @default(0)      @map("min_order_amount") @db.Decimal(10, 2)
+
+  rating       Decimal @default(0) @db.Decimal(2, 1)
+  totalReviews Int     @default(0) @map("total_reviews")
+  totalOrders  Int     @default(0) @map("total_orders")
+
+  adminUsername    String?  @map("admin_username")
+  adminTempPassword String? @map("admin_temp_password")
+  credentialsSent  Boolean  @default(false) @map("credentials_sent")
+
+  createdBy   String?    @map("created_by")
+  superAdmin  SuperAdmin? @relation(fields: [createdBy], references: [id])
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  admins        RestaurantAdmin[]
+  categories    Category[]
+  dishes        Dish[]
+  tables        RestaurantTable[]
+  orders        Order[]
+  tableSessions TableSession[]
+  banners       Banner[]
+  offers        SpecialOffer[]
+  commissions   CommissionRecord[]
+  notifications Notification[]
+  reviews       Review[]
+
+  @@map("restaurants")
+}
+
+// ══════════════════════════════════════
+// RESTAURANT ADMINS
+// ══════════════════════════════════════
+model RestaurantAdmin {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  phone        String?
+  role         String   @default("owner")
+  isActive     Boolean  @default(true) @map("is_active")
+  lastLogin    DateTime? @map("last_login")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orders     Order[]
+
+  @@map("restaurant_admins")
+}
+
+// ══════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════
+model Customer {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String   @unique
+  email        String?
+  address      String?  @db.VarChar(500)
+  profileImage String?  @map("profile_image")
+  passwordHash String?  @map("password_hash")
+  notificationsEnabled Boolean @default(true) @map("notifications_enabled")
+  privacyPolicyAccepted Boolean @default(false) @map("privacy_policy_accepted")
+  otpCode      String?  @map("otp_code")
+  otpExpiresAt DateTime? @map("otp_expires_at")
+  isVerified   Boolean  @default(false) @map("is_verified")
+  isActive     Boolean  @default(true) @map("is_active")
+  fcmToken     String?  @map("fcm_token")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  orders        Order[]
+  tableSessions TableSession[]
+  favorites     Favorite[]
+  reviews       Review[]
+  notifications Notification[]
+
+  @@map("customers")
+}
+
+// ══════════════════════════════════════
+// CATEGORIES
+// ══════════════════════════════════════
+model Category {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  name         String
+  slug         String
+  description  String?
+  image        String?
+  icon         String?
+  emoji        String?
+  sortOrder    Int      @default(0) @map("sort_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant     Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  subcategories  Subcategory[]
+  dishes         Dish[]
+
+  @@unique([restaurantId, slug])
+  @@map("categories")
+}
+
+model Subcategory {
+  id           String   @id @default(uuid())
+  categoryId   String   @map("category_id")
+  name         String
+  description  String?
+  image        String?
+  sortOrder    Int      @default(0) @map("sort_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  dishes   Dish[]
+
+  @@map("subcategories")
+}
+
+// ══════════════════════════════════════
+// DISHES
+// ══════════════════════════════════════
+model Dish {
+  id           String  @id @default(uuid())
+  restaurantId String  @map("restaurant_id")
+  categoryId   String  @map("category_id")
+  subcategoryId String? @map("subcategory_id")
+  name         String
+  slug         String
+  description  String?
+  image        String?
+  emoji        String?
+
+  price            Decimal  @db.Decimal(10, 2)
+  halfPrice        Decimal? @map("half_price") @db.Decimal(10, 2)
+  isHalfAvailable  Boolean  @default(false) @map("is_half_available")
+
+  isVeg        Boolean @default(false) @map("is_veg")
+  isSpicy      Boolean @default(false) @map("is_spicy")
+  spicyLevel   Int     @default(0) @map("spicy_level")
+  prepTimeMins Int     @default(15) @map("prep_time_mins")
+  calories     Int?
+
+  rating       Decimal @default(0) @db.Decimal(2, 1)
+  totalReviews Int     @default(0) @map("total_reviews")
+  totalOrders  Int     @default(0) @map("total_orders")
+  isPopular    Boolean @default(false) @map("is_popular")
+  isFeatured   Boolean @default(false) @map("is_featured")
+  isAvailable  Boolean @default(true) @map("is_available")
+  isActive     Boolean @default(true) @map("is_active")
+  sortOrder    Int     @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  restaurant  Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category    Category     @relation(fields: [categoryId], references: [id])
+  subcategory Subcategory? @relation(fields: [subcategoryId], references: [id])
+  addons      DishAddon[]
+  orderItems  OrderItem[]
+  favorites   Favorite[]
+
+  @@unique([restaurantId, slug])
+  @@map("dishes")
+}
+
+// ══════════════════════════════════════
+// DISH ADDONS
+// ══════════════════════════════════════
+model DishAddon {
+  id          String  @id @default(uuid())
+  dishId      String  @map("dish_id")
+  name        String
+  price       Decimal @db.Decimal(10, 2)
+  isAvailable Boolean @default(true) @map("is_available")
+  sortOrder   Int     @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  dish           Dish             @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  orderItemAddons OrderItemAddon[]
+
+  @@map("dish_addons")
+}
+
+// ══════════════════════════════════════
+// RESTAURANT TABLES
+// ══════════════════════════════════════
+model RestaurantTable {
+  id           String  @id @default(uuid())
+  restaurantId String  @map("restaurant_id")
+  tableNumber  Int     @map("table_number")
+  qrCode       String  @unique @map("qr_code")
+  qrCodeUrl    String? @map("qr_code_url")
+  capacity     Int     @default(4)
+  floor        String?
+  status       String  @default("available")
+  currentSessionId String? @map("current_session_id")
+  isActive     Boolean @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableSessions TableSession[]
+  orders        Order[]
+
+  @@unique([restaurantId, tableNumber])
+  @@map("restaurant_tables")
+}
+
+// ══════════════════════════════════════
+// TABLE SESSIONS
+// ══════════════════════════════════════
+model TableSession {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  tableId      String   @map("table_id")
+  tableNumber  Int      @map("table_number")
+  customerId   String?  @map("customer_id")
+  customerName String?  @map("customer_name")
+  paxCount     Int      @default(1) @map("pax_count")
+  startedAt    DateTime @default(now()) @map("started_at")
+  endedAt      DateTime? @map("ended_at")
+  status       String   @default("active")
+  totalAmount  Decimal  @default(0) @map("total_amount") @db.Decimal(10, 2)
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  restaurant Restaurant      @relation(fields: [restaurantId], references: [id])
+  table      RestaurantTable @relation(fields: [tableId], references: [id])
+  customer   Customer?       @relation(fields: [customerId], references: [id])
+  orders     Order[]
+
+  @@map("table_sessions")
+}
+
+// ══════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════
+model Order {
+  id           String  @id @default(uuid())
+  orderNumber  String  @unique @map("order_number")
+  restaurantId String  @map("restaurant_id")
+  customerId   String? @map("customer_id")
+  sessionId    String? @map("session_id")
+
+  orderType String @map("order_type")
+  status    String @default("pending")
+
+  tableId     String? @map("table_id")
+  tableNumber Int?    @map("table_number")
+
+  deliveryAddress  String?  @map("delivery_address")
+  deliveryLatitude Decimal? @map("delivery_latitude") @db.Decimal(10, 8)
+  deliveryLongitude Decimal? @map("delivery_longitude") @db.Decimal(11, 8)
+
+  subtotal       Decimal @db.Decimal(10, 2)
+  serviceCharge  Decimal @default(0) @map("service_charge") @db.Decimal(10, 2)
+  deliveryFee    Decimal @default(0) @map("delivery_fee") @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  totalAmount    Decimal @map("total_amount") @db.Decimal(10, 2)
+
+  commissionRate    Decimal @default(0) @map("commission_rate") @db.Decimal(5, 2)
+  commissionAmount  Decimal @default(0) @map("commission_amount") @db.Decimal(10, 2)
+  restaurantEarning Decimal @default(0) @map("restaurant_earning") @db.Decimal(10, 2)
+
+  paymentMethod  String  @default("cash") @map("payment_method")
+  paymentStatus  String  @default("pending") @map("payment_status")
+
+  promoCode      String? @map("promo_code")
+  customerNote   String? @map("customer_note")
+  restaurantNote String? @map("restaurant_note")
+  billRequested  Boolean @default(false) @map("bill_requested")
+  hasNewItems    Boolean @default(false) @map("has_new_items")
+
+  orderSource      String  @default("mobile") @map("order_source")
+  placedByAdminId  String? @map("placed_by_admin_id")
+
+  estimatedPrepTime Int?      @map("estimated_prep_time")
+  acceptedAt        DateTime? @map("accepted_at")
+  preparingAt       DateTime? @map("preparing_at")
+  readyAt           DateTime? @map("ready_at")
+  deliveredAt       DateTime? @map("delivered_at")
+  completedAt       DateTime? @map("completed_at")
+  cancelledAt       DateTime? @map("cancelled_at")
+  cancelReason      String?   @map("cancel_reason")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  restaurant   Restaurant      @relation(fields: [restaurantId], references: [id])
+  customer     Customer?       @relation(fields: [customerId], references: [id])
+  session      TableSession?   @relation(fields: [sessionId], references: [id])
+  table        RestaurantTable? @relation(fields: [tableId], references: [id])
+  placedByAdmin RestaurantAdmin? @relation(fields: [placedByAdminId], references: [id])
+  items        OrderItem[]
+  statusHistory OrderStatusHistory[]
+  commission   CommissionRecord?
+  review       Review?
+
+  @@map("orders")
+}
+
+// ══════════════════════════════════════
+// ORDER ITEMS
+// ══════════════════════════════════════
+model OrderItem {
+  id                  String  @id @default(uuid())
+  orderId             String  @map("order_id")
+  dishId              String? @map("dish_id")
+  dishName            String  @map("dish_name")
+  dishEmoji           String? @map("dish_emoji")
+  portionType         String  @default("full") @map("portion_type")
+  quantity            Int
+  unitPrice           Decimal @map("unit_price") @db.Decimal(10, 2)
+  addonsTotal         Decimal @default(0) @map("addons_total") @db.Decimal(10, 2)
+  lineTotal           Decimal @map("line_total") @db.Decimal(10, 2)
+  specialInstructions String? @map("special_instructions")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  order  Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish   Dish?      @relation(fields: [dishId], references: [id])
+  addons OrderItemAddon[]
+
+  @@map("order_items")
+}
+
+// ══════════════════════════════════════
+// ORDER ITEM ADDONS
+// ══════════════════════════════════════
+model OrderItemAddon {
+  id          String  @id @default(uuid())
+  orderItemId String  @map("order_item_id")
+  addonId     String? @map("addon_id")
+  addonName   String  @map("addon_name")
+  addonPrice  Decimal @map("addon_price") @db.Decimal(10, 2)
+  quantity    Int     @default(1)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  orderItem OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  addon     DishAddon? @relation(fields: [addonId], references: [id])
+
+  @@map("order_item_addons")
+}
+
+// ══════════════════════════════════════
+// COMMISSION RECORDS
+// ══════════════════════════════════════
+model CommissionRecord {
+  id                String   @id @default(uuid())
+  restaurantId      String   @map("restaurant_id")
+  orderId           String   @unique @map("order_id")
+  orderTotal        Decimal  @map("order_total") @db.Decimal(10, 2)
+  commissionRate    Decimal  @map("commission_rate") @db.Decimal(5, 2)
+  commissionAmount  Decimal  @map("commission_amount") @db.Decimal(10, 2)
+  restaurantEarning Decimal  @map("restaurant_earning") @db.Decimal(10, 2)
+  periodMonth       Int?     @map("period_month")
+  periodYear        Int?     @map("period_year")
+  status            String   @default("pending")
+  paidAt            DateTime? @map("paid_at")
+  notes             String?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  order      Order      @relation(fields: [orderId], references: [id])
+
+  @@map("commission_records")
+}
+
+// ══════════════════════════════════════
+// ORDER STATUS HISTORY
+// ══════════════════════════════════════
+model OrderStatusHistory {
+  id           String   @id @default(uuid())
+  orderId      String   @map("order_id")
+  status       String
+  changedByType String? @map("changed_by_type")
+  changedById  String?  @map("changed_by_id")
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+// ══════════════════════════════════════
+// BANNERS
+// ══════════════════════════════════════
+model Banner {
+  id           String   @id @default(uuid())
+  restaurantId String?  @map("restaurant_id")
+  title        String
+  subtitle     String?
+  image        String?
+  linkType     String   @default("none") @map("link_type")
+  linkValue    String?  @map("link_value")
+  badgeText    String?  @map("badge_text")
+  gradientStart String? @map("gradient_start")
+  gradientEnd   String? @map("gradient_end")
+  emoji        String?
+  isActive     Boolean  @default(true) @map("is_active")
+  sortOrder    Int      @default(0) @map("sort_order")
+  startsAt     DateTime? @map("starts_at")
+  endsAt       DateTime? @map("ends_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id])
+
+  @@map("banners")
+}
+
+// ══════════════════════════════════════
+// SPECIAL OFFERS
+// ══════════════════════════════════════
+model SpecialOffer {
+  id              String   @id @default(uuid())
+  restaurantId    String   @map("restaurant_id")
+  title           String
+  subtitle        String?
+  description     String?
+  badge           String?
+  badgeType       String   @default("hot") @map("badge_type")
+  originalPrice   Decimal? @map("original_price") @db.Decimal(10, 2)
+  offerPrice      Decimal? @map("offer_price") @db.Decimal(10, 2)
+  savingAmount    Decimal? @map("saving_amount") @db.Decimal(10, 2)
+  savingPercent   Decimal? @map("saving_percent") @db.Decimal(5, 2)
+  emoji           String?
+  imageUrl        String?  @map("image_url")
+  gradientColors  Json?    @map("gradient_colors")
+  promoCode       String?  @unique @map("promo_code")
+  maxUses         Int      @default(100) @map("max_uses")
+  usedCount       Int      @default(0) @map("used_count")
+  minOrderAmount  Decimal  @default(0) @map("min_order_amount") @db.Decimal(10, 2)
+  validOrderTypes Json     @default("[\"delivery\",\"takeaway\",\"dine_in\"]") @map("valid_order_types")
+  prepTime        String?  @map("prep_time")
+  terms           Json?
+  isActive        Boolean  @default(true) @map("is_active")
+  startsAt        DateTime @default(now()) @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@map("special_offers")
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════
+model Notification {
+  id           String   @id @default(uuid())
+  customerId   String?  @map("customer_id")
+  restaurantId String?  @map("restaurant_id")
+  type         String
+  title        String
+  body         String
+  data         Json?
+  isRead       Boolean  @default(false) @map("is_read")
+  sentAt       DateTime @default(now()) @map("sent_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id])
+
+  @@map("notifications")
+}
+
+// ══════════════════════════════════════
+// REVIEWS
+// ══════════════════════════════════════
+model Review {
+  id           String   @id @default(uuid())
+  customerId   String   @map("customer_id")
+  restaurantId String   @map("restaurant_id")
+  orderId      String   @unique @map("order_id")
+  rating       Int
+  comment      String?
+  reply        String?
+  repliedAt    DateTime? @map("replied_at")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  customer   Customer   @relation(fields: [customerId], references: [id])
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  order      Order      @relation(fields: [orderId], references: [id])
+
+  @@map("reviews")
+}
+
+// ══════════════════════════════════════
+// FAVORITES
+// ══════════════════════════════════════
+model Favorite {
+  id         String   @id @default(uuid())
+  customerId String   @map("customer_id")
+  dishId     String   @map("dish_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  dish     Dish     @relation(fields: [dishId], references: [id])
+
+  @@unique([customerId, dishId])
+  @@map("favorites")
+}

@@ -1,6 +1,6 @@
 # Grandoceanpark
 
-IsuruEats is a mobile food ordering and restaurant management project with customer ordering, dine-in flows, takeaway, delivery tracking, and backend/admin services.
+Grandoceanpark is a mobile food ordering and restaurant management project with customer ordering, dine-in flows, takeaway, delivery tracking, and backend/admin services.
 
 ## Mobile App Preview
 
